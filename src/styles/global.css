@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* GlobalWork marketing / app tokens (from Stitch test.html) */
   --color-background: #f7f9fb;
@@ -27,6 +29,21 @@
   --color-on-tertiary-fixed-variant: #773207;
   --max-width-container-max: 1280px;
 
+  /* Dark Mode Colors */
+  --color-dark-background: #0a0a0c;
+  --color-dark-surface: #121214;
+  --color-dark-surface-container-lowest: #1a1a1e;
+  --color-dark-surface-container-low: #1f1f23;
+  --color-dark-surface-container-high: #2a2a2e;
+  --color-dark-on-surface: #ededed;
+  --color-dark-on-surface-variant: #9e9ea8;
+  --color-dark-outline: #3a3a40;
+  --color-dark-outline-variant: #2a2a30;
+  --color-dark-primary-fixed-dim: #2e3192;
+  --color-dark-secondary-container: #1e2a3a;
+  --color-dark-tertiary-fixed-dim: #8b4513;
+
+  /* Font Settings */
   --font-display: Inter, system-ui, sans-serif;
   --font-h1: Inter, system-ui, sans-serif;
   --font-h2: Inter, system-ui, sans-serif;
@@ -36,6 +53,7 @@
   --font-label-md: Inter, system-ui, sans-serif;
   --font-label-sm: Inter, system-ui, sans-serif;
 
+  /* Text Sizes */
   --text-display: 36px;
   --text-display--line-height: 1.2;
   --text-display--letter-spacing: -0.02em;
@@ -72,6 +90,97 @@
   --text-label-sm--line-height: 1.2;
   --text-label-sm--letter-spacing: 0.02em;
   --text-label-sm--font-weight: 600;
+
+  /* Animations */
+  --animate-bounce-slow: bounce-slow 3s ease-in-out infinite;
+  --animate-pulse-slow: pulse-slow 2s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.5s ease-out;
+  --animate-slide-up: slide-up 0.3s ease-out;
+  --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
+
+  @keyframes bounce-slow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes pulse-slow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% {
+      box-shadow: 0 0 5px rgba(46, 49, 146, 0.2);
+    }
+    50% {
+      box-shadow: 0 0 20px rgba(46, 49, 146, 0.4);
+    }
+  }
+}
+
+@layer base {
+  /* Light mode (default) */
+  :root {
+    --bg-primary: #f7f9fb;
+    --bg-secondary: #ffffff;
+    --text-primary: #191c1e;
+    --text-secondary: #464652;
+    --border-color: #e2e8f0;
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --hover-bg: #f1f5f9;
+  }
+
+  /* Dark mode */
+  .dark {
+    --bg-primary: #0a0a0c;
+    --bg-secondary: #121214;
+    --text-primary: #ededed;
+    --text-secondary: #9e9ea8;
+    --border-color: #2a2a30;
+    --card-bg: #1a1a1e;
+    --card-border: #2a2a30;
+    --hover-bg: #1f1f23;
+  }
+
+  html {
+    transition: background-color 0.3s ease, color 0.2s ease;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family:
+      Inter,
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      Arial,
+      sans-serif;
+    transition: background-color 0.3s ease, color 0.2s ease;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
 }
 
 @layer components {
@@ -87,6 +196,11 @@
     border: 1px solid rgba(226, 232, 240, 0.8);
   }
 
+  .dark .glass-card {
+    background: rgba(18, 18, 20, 0.7);
+    border: 1px solid rgba(42, 42, 48, 0.8);
+  }
+
   .step-connector::after {
     content: '';
     position: absolute;
@@ -98,16 +212,31 @@
     z-index: -1;
   }
 
+  .dark .step-connector::after {
+    background: #2a2a30;
+  }
+
   .auth-page-bg {
     background-color: #f7f9fb;
     background-image: radial-gradient(circle at 2px 2px, #e2e8f0 1px, transparent 0);
     background-size: 40px 40px;
   }
 
+  .dark .auth-page-bg {
+    background-color: #0a0a0c;
+    background-image: radial-gradient(circle at 2px 2px, #2a2a30 1px, transparent 0);
+  }
+
   .auth-card {
     box-shadow:
       0px 4px 6px -1px rgba(0, 0, 0, 0.05),
       0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+
+  .dark .auth-card {
+    box-shadow:
+      0px 4px 6px -1px rgba(0, 0, 0, 0.3),
+      0px 10px 15px -3px rgba(0, 0, 0, 0.4);
   }
 
   .scrollbar-hide::-webkit-scrollbar {
@@ -118,8 +247,32 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
+  /* Theme Toggle Button */
+  .theme-toggle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--hover-bg);
+  }
+
+  .theme-toggle:hover {
+    transform: scale(1.05);
+  }
+
+  /* Smooth transitions for all interactive elements */
+  a, button, .card, input, textarea, select {
+    transition: all 0.2s ease;
+  }
 }
 
+/* Material Icons Support */
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined', sans-serif;
   font-weight: normal;
@@ -140,28 +293,6 @@
   -webkit-font-smoothing: antialiased;
 }
 
-html,
-body {
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  font-family:
-    Inter,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    Arial,
-    sans-serif;
-}
-
-#root {
-  min-height: 100vh;
-}
-
-/* react.md uses Google Material Icons (ligature) */
 .material-icons {
   font-family: 'Material Icons', sans-serif;
   font-weight: normal;
@@ -175,4 +306,24 @@ body {
   word-wrap: normal;
   direction: ltr;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Dark mode specific overrides for Tailwind classes */
+@layer utilities {
+  /* Custom utilities for dark mode */
+  .dark\:bg-dark-surface {
+    background-color: var(--dark-surface);
+  }
+  
+  .dark\:bg-dark-surface-container-low {
+    background-color: var(--dark-surface-container-low);
+  }
+  
+  .dark\:text-dark-on-surface {
+    color: var(--dark-on-surface);
+  }
+  
+  .dark\:border-dark-outline {
+    border-color: var(--dark-outline);
+  }
 }

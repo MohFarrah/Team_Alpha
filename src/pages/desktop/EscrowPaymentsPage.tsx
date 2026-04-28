@@ -1,18 +1,22 @@
-import { AppLayout } from '../../components/layout/AppLayout'
 import { EscrowPaymentsView } from '../../features/escrow/EscrowPaymentsView'
+
+/**
+ * تم تنظيف الملف من AppLayout لمنع تكرار الـ Sidebar والـ Topbar الذي ظهر في الصور السابقة.
+ * الصفحة الآن ترجع محتوى دفعات الضمان (Escrow) مباشرة.
+ */
 
 export function DesktopEscrowPaymentsPage() {
   return (
-    <AppLayout device="desktop" role="employer">
+    <div className="w-full animate-in fade-in duration-500">
       <EscrowPaymentsView />
-    </AppLayout>
+    </div>
   )
 }
 
 export function DesktopWorkerEscrowPaymentsPage() {
   return (
-    <AppLayout device="desktop" role="worker">
+    <div className="w-full animate-in fade-in duration-500">
       <EscrowPaymentsView />
-    </AppLayout>
+    </div>
   )
 }

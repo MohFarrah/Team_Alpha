@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { GOOGLE_ICON } from './AuthPageChrome'
-
 export type AuthBasePath = '/desktop' | '/m'
 
 type SignUpFormProps = {
@@ -24,98 +22,84 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
   }
 
   return (
-    <div className="auth-card rounded-xl border border-surface-variant bg-surface-container-lowest p-8">
+    <div className="w-full max-w-md mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-10 shadow-2xl shadow-slate-200/50 dark:shadow-none transition-all duration-300">
+      
+      {/* Header Section */}
       <div className="mb-8 text-center">
-        <h1 className="font-display mb-1 text-h1 text-on-surface">Create your account</h1>
-        <p className="font-body-md text-on-surface-variant">
-          Join the world&apos;s most compliant global payroll network.
+        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 mb-4">
+          <span className="material-symbols-outlined text-3xl">person_add</span>
+        </div>
+        <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">
+          Create Account
+        </h1>
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 leading-relaxed px-2">
+          Join the professional network for global payroll and compliance.
         </p>
       </div>
 
-      <div className="mb-6">
-        <label className="font-label-md mb-2 block text-on-surface-variant">
-          I want to register as a:
+      {/* Role Selection - تحسين الاختيار ليكون أكثر عصرية */}
+      <div className="mb-8">
+        <label className="text-[11px] font-black uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500 mb-3 block ml-1">
+          I am registering as:
         </label>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => setRole('employer')}
-            className={`group relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all ${
+            className={`group relative flex flex-col items-center gap-2 rounded-xl border-2 py-4 transition-all ${
               role === 'employer'
-                ? 'border-primary bg-primary-fixed/30'
-                : 'border-outline-variant bg-white hover:border-primary-container'
+                ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20'
+                : 'border-slate-100 dark:border-slate-800 bg-transparent hover:border-slate-200 dark:hover:border-slate-700'
             }`}
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-on-primary">
-              <span className="material-symbols-outlined">business</span>
-            </div>
-            <span
-              className={`font-label-md ${role === 'employer' ? 'text-primary' : 'text-on-surface-variant group-hover:text-primary-container'}`}
-            >
+            <span className={`material-symbols-outlined text-2xl ${role === 'employer' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
+              business
+            </span>
+            <span className={`text-xs font-black uppercase tracking-wider ${role === 'employer' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
               Employer
             </span>
-            {role === 'employer' ? (
-              <div className="absolute top-2 right-2">
-                <span
-                  className="material-symbols-outlined text-sm text-primary"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  check_circle
-                </span>
-              </div>
-            ) : null}
+            {role === 'employer' && (
+              <span className="material-symbols-outlined absolute top-2 right-2 text-indigo-600 text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+            )}
           </button>
+
           <button
             type="button"
             onClick={() => setRole('worker')}
-            className={`group relative flex flex-col items-center gap-2 rounded-xl border p-4 transition-all ${
+            className={`group relative flex flex-col items-center gap-2 rounded-xl border-2 py-4 transition-all ${
               role === 'worker'
-                ? 'border-2 border-primary bg-primary-fixed/30'
-                : 'border-outline-variant bg-white hover:border-primary-container'
+                ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20'
+                : 'border-slate-100 dark:border-slate-800 bg-transparent hover:border-slate-200 dark:hover:border-slate-700'
             }`}
           >
-            <div
-              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-                role === 'worker'
-                  ? 'bg-primary text-on-primary'
-                  : 'bg-surface-container-high text-on-surface-variant group-hover:bg-primary-container group-hover:text-white'
-              }`}
-            >
-              <span className="material-symbols-outlined">person</span>
-            </div>
-            <span
-              className={`font-label-md ${role === 'worker' ? 'text-primary' : 'text-on-surface-variant group-hover:text-primary-container'}`}
-            >
+            <span className={`material-symbols-outlined text-2xl ${role === 'worker' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
+              person
+            </span>
+            <span className={`text-xs font-black uppercase tracking-wider ${role === 'worker' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
               Worker
             </span>
-            {role === 'worker' ? (
-              <div className="absolute top-2 right-2">
-                <span
-                  className="material-symbols-outlined text-sm text-primary"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  check_circle
-                </span>
-              </div>
-            ) : null}
+            {role === 'worker' && (
+              <span className="material-symbols-outlined absolute top-2 right-2 text-indigo-600 text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+            )}
           </button>
         </div>
       </div>
 
       <form
-        className="space-y-4"
+        className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault()
           if (!termsAccepted) return
           afterAuth()
         }}
       >
-        <div>
-          <label className="font-label-md mb-1 block text-on-surface" htmlFor={`su-email-${basePath}`}>
+        {/* Email Field */}
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 ml-1" htmlFor={`su-email-${basePath}`}>
             Work Email
           </label>
-          <div className="relative">
-            <span className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[20px] text-outline">
+          <div className="relative group">
+            <span className="material-symbols-outlined absolute top-1/2 left-4 -translate-y-1/2 text-[20px] text-slate-400 group-focus-within:text-indigo-500 transition-colors">
               mail
             </span>
             <input
@@ -124,16 +108,18 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
               autoComplete="email"
               required
               placeholder="name@company.com"
-              className="font-body-md w-full rounded-lg border border-outline-variant bg-white py-4 pr-4 pl-10 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 py-3.5 pr-4 pl-12 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800"
             />
           </div>
         </div>
-        <div>
-          <label className="font-label-md mb-1 block text-on-surface" htmlFor={`su-password-${basePath}`}>
-            Password
+
+        {/* Password Field */}
+        <div className="space-y-1.5">
+          <label className="text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 ml-1" htmlFor={`su-password-${basePath}`}>
+            Set Password
           </label>
-          <div className="relative">
-            <span className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[20px] text-outline">
+          <div className="relative group">
+            <span className="material-symbols-outlined absolute top-1/2 left-4 -translate-y-1/2 text-[20px] text-slate-400 group-focus-within:text-indigo-500 transition-colors">
               lock
             </span>
             <input
@@ -143,75 +129,60 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
               required
               minLength={8}
               placeholder="Min. 8 characters"
-              className="font-body-md w-full rounded-lg border border-outline-variant bg-white py-4 pr-12 pl-10 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 py-3.5 pr-12 pl-12 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800"
             />
             <button
               type="button"
-              className="material-symbols-outlined absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0 text-[20px] text-outline"
+              className="absolute top-1/2 right-3 -translate-y-1/2 p-2 text-slate-400 hover:text-indigo-500 transition-colors"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? 'visibility_off' : 'visibility'}
+              <span className="material-symbols-outlined text-[20px]">
+                {showPassword ? 'visibility_off' : 'visibility'}
+              </span>
             </button>
           </div>
         </div>
-        <div className="flex items-start gap-2 py-1">
-          <input
-            id={`su-terms-${basePath}`}
-            type="checkbox"
-            checked={termsAccepted}
-            onChange={(e) => setTermsAccepted(e.target.checked)}
-            className="mt-1 h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary"
-          />
-          <label className="font-body-md text-[13px] text-on-surface-variant" htmlFor={`su-terms-${basePath}`}>
+
+        {/* Terms Checkbox */}
+        <div className="flex items-start gap-3 py-2 px-1">
+          <div className="flex items-center h-5">
+            <input
+              id={`su-terms-${basePath}`}
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => setTermsAccepted(e.target.checked)}
+              className="h-4 w-4 rounded border-2 border-slate-200 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 transition-all cursor-pointer"
+            />
+          </div>
+          <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-tight" htmlFor={`su-terms-${basePath}`}>
             I agree to the{' '}
-            <a className="font-medium text-primary hover:underline" href="#">
-              Terms of Service
-            </a>{' '}
-            and{' '}
-            <a className="font-medium text-primary hover:underline" href="#">
-              Privacy Policy
-            </a>
-            .
+            <a className="text-indigo-500 hover:underline" href="#">Terms of Service</a>
+            {' '}and{' '}
+            <a className="text-indigo-500 hover:underline" href="#">Privacy Policy</a>.
           </label>
         </div>
+
+        {/* Submit Button */}
         <button
           type="submit"
           disabled={!termsAccepted}
-          className="font-label-md w-full rounded-lg bg-primary py-4 text-on-primary shadow-md transition-all hover:bg-primary-container active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-xl bg-indigo-600 py-4 text-sm font-black text-white shadow-xl shadow-indigo-100 dark:shadow-none transition-all hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-2"
         >
-          Create Account
+          CREATE MY ACCOUNT
         </button>
       </form>
 
-      <div className="relative my-10">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-outline-variant" />
-        </div>
-        <div className="relative flex justify-center text-sm">
-          <span className="font-label-sm bg-surface-container-lowest px-4 text-on-surface-variant">
-            OR CONTINUE WITH
-          </span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <button
-          type="button"
-          className="font-label-md flex items-center justify-center gap-2 rounded-lg border border-outline-variant py-4 transition-colors hover:bg-surface-container-low"
-        >
-          <img src={GOOGLE_ICON} alt="Google" className="h-5 w-5" />
-          Google
-        </button>
-        <button
-          type="button"
-          className="font-label-md flex items-center justify-center gap-2 rounded-lg border border-outline-variant py-4 transition-colors hover:bg-surface-container-low"
-        >
-          <span className="material-symbols-outlined text-[#1877F2]" style={{ fontVariationSettings: "'FILL' 1" }}>
-            social_leaderboard
-          </span>
-          Facebook
-        </button>
+      {/* Footer Link */}
+      <div className="mt-8 text-center border-t border-slate-50 dark:border-slate-800 pt-6">
+        <p className="text-[12px] font-bold text-slate-400">
+          Already have an account? 
+          <button 
+            onClick={() => navigate(basePath === '/m' ? '/m/auth' : '/desktop/auth')} 
+            className="ml-1 text-indigo-500 hover:text-indigo-600 hover:underline transition-colors"
+          >
+            Sign In
+          </button>
+        </p>
       </div>
     </div>
   )

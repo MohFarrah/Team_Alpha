@@ -1,379 +1,255 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Button, Card } from '../../components/ui/UIAtoms'
 
+// 1. تحديث الـ Props لتشمل isDarkMode وتمنع أخطاء TypeScript
 type CreateContractViewProps = {
   backTo: string
-  /** After successful generate, navigate here */
   afterSubmitTo: string
+  isDarkMode?: boolean // مضافة للتوافق مع App.tsx
 }
 
-const COUNTRIES = ['United Kingdom', 'Germany', 'Canada', 'Singapore', 'Brazil'] as const
+const COUNTRIES = ['United Kingdom', 'Germany', 'Canada', 'Singapore', 'Brazil', 'Palestine'] as const
 
 export function CreateContractView({ backTo, afterSubmitTo }: CreateContractViewProps) {
   const navigate = useNavigate()
+  
+  // States
   const [workerName, setWorkerName] = useState('')
   const [country, setCountry] = useState<string>('United Kingdom')
   const [role, setRole] = useState('')
   const [amount, setAmount] = useState('')
-  const [currency, setCurrency] = useState('USD - US Dollar')
   const [paymentFrequency, setPaymentFrequency] = useState<'monthly' | 'milestone'>('monthly')
-  const [provisions, setProvisions] = useState('')
+  const [activeTab, setActiveTab] = useState<'form' | 'preview'>('form')
 
+  // التحقق من اكتمال البيانات لتفعيل الزر
+  const isFormValid = workerName.trim() !== '' && role.trim() !== '' && amount.trim() !== ''
+
+  // منطق المعاينة (Preview Logic)
   const previewWorker = workerName.trim() || '[Worker Name]'
   const previewRole = role.trim() || '[Role Title]'
-  const previewAmount = amount.trim() || '[Amount]'
-  const previewCurrency =
-    currency.includes(' - ') ? currency.split(' - ')[0]! : currency || '[Currency]'
-  const previewPayType = paymentFrequency === 'monthly' ? 'monthly' : 'milestone'
+  const previewAmount = amount.trim() || '0.00'
+
+  // دالة المعالجة عند الضغط على Generate
+  const handleGenerate = () => {
+    if (isFormValid) {
+      // هنا يمكنك إضافة منطق حفظ البيانات في الـ Database مستقبلاً
+      console.log("Generating Contract for:", workerName);
+      navigate(afterSubmitTo);
+    } else {
+      alert("Please fill in all required fields (Name, Role, and Rate).");
+    }
+  }
 
   return (
-    <div className="mx-auto w-full max-w-container-max">
-      <header className="mb-8">
-        <Link
-          to={backTo}
-          className="mb-2 flex items-center gap-2 text-slate-500 transition-colors hover:text-slate-800"
-        >
-          <span className="material-symbols-outlined text-sm">arrow_back</span>
-          <span className="font-label-sm uppercase tracking-widest">Back to Contracts</span>
-        </Link>
-        <h1 className="font-h1 text-h1 text-on-surface">Create New Contract</h1>
-        <p className="text-body-md mt-1 text-slate-500">
-          Define engagement terms for international compliance.
-        </p>
+    <div className="mx-auto w-full max-w-7xl px-2 pb-20 lg:pb-10 animate-in fade-in duration-500">
+      
+      {/* Header */}
+      <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <Link
+            to={backTo}
+            className="mb-3 flex items-center gap-2 text-slate-400 transition-colors hover:text-[#2E3192] dark:hover:text-indigo-400"
+          >
+            <i className="material-icons text-sm">arrow_back</i>
+            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Back to Contracts</span>
+          </Link>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Create New Contract</h1>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+            Define engagement terms for international compliance.
+          </p>
+        </div>
+
+        {/* Tabs للموبايل */}
+        <div className="flex lg:hidden bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <button 
+            onClick={() => setActiveTab('form')}
+            className={`flex-1 px-6 py-2 rounded-lg text-xs font-black transition-all ${activeTab === 'form' ? 'bg-white dark:bg-slate-700 shadow-sm text-[#2E3192] dark:text-white' : 'text-slate-500'}`}
+          >
+            EDIT TERMS
+          </button>
+          <button 
+            onClick={() => setActiveTab('preview')}
+            className={`flex-1 px-6 py-2 rounded-lg text-xs font-black transition-all ${activeTab === 'preview' ? 'bg-white dark:bg-slate-700 shadow-sm text-[#2E3192] dark:text-white' : 'text-slate-500'}`}
+          >
+            PREVIEW
+          </button>
+        </div>
       </header>
 
       <div className="grid grid-cols-12 gap-8">
-        <div className="col-span-12 lg:col-span-7">
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 p-6">
-              <h3 className="font-h3 text-on-surface">Contract Details</h3>
-              <span className="rounded-full bg-indigo-50 px-3 py-1 font-label-sm text-indigo-700">
-                Step 1 of 2
-              </span>
-            </div>
-            <div className="space-y-6 p-6">
-              <div className="space-y-1.5">
-                <label className="font-label-md text-on-surface" htmlFor="worker-name">
-                  Worker Name
-                </label>
-                <input
-                  id="worker-name"
-                  type="text"
-                  value={workerName}
-                  onChange={(e) => setWorkerName(e.target.value)}
-                  placeholder="e.g. Sarah Jenkins"
-                  className="font-body-md w-full rounded-lg border border-slate-200 px-4 py-2.5 focus:border-primary focus:ring-1 focus:ring-primary"
-                />
-                <p className="text-xs text-slate-400">Full legal name as it appears on their ID.</p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label className="font-label-md text-on-surface" htmlFor="country">
-                    Country
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="country"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      className="font-body-md w-full appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pr-10 pl-4 focus:border-primary focus:ring-1 focus:ring-primary"
-                    >
-                      {COUNTRIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                    <span className="material-symbols-outlined pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate-400">
-                      expand_more
-                    </span>
-                  </div>
+        
+        {/* Left Column: Form */}
+        <div className={`col-span-12 lg:col-span-7 ${activeTab === 'preview' ? 'hidden lg:block' : 'block'}`}>
+          <Card className="shadow-xl shadow-slate-200/50 dark:shadow-none border-none dark:bg-slate-900 p-6 md:p-8">
+            <div className="space-y-8">
+              
+              {/* Section 1: Parties */}
+              <section className="space-y-4">
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-[10px] font-black text-[#2E3192] dark:text-indigo-400">01</span>
+                  <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Contractor Details</h2>
                 </div>
-                <div className="space-y-1.5">
-                  <label className="font-label-md text-on-surface" htmlFor="role">
-                    Role / Job Title
-                  </label>
-                  <input
-                    id="role"
-                    type="text"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    placeholder="e.g. Senior UX Designer"
-                    className="font-body-md w-full rounded-lg border border-slate-200 px-4 py-2.5 focus:border-primary focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label className="font-label-md text-on-surface" htmlFor="amount">
-                    Payment Amount
-                  </label>
-                  <div className="relative">
-                    <span className="absolute top-1/2 left-4 -translate-y-1/2 text-slate-400">$</span>
+                
+                <div className="grid gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase text-slate-500 ml-1">Full Legal Name</label>
                     <input
-                      id="amount"
-                      type="number"
-                      min={0}
-                      step="0.01"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      placeholder="0.00"
-                      className="font-body-md w-full rounded-lg border border-slate-200 py-2.5 pr-4 pl-8 focus:border-primary focus:ring-1 focus:ring-primary"
+                      type="text"
+                      value={workerName}
+                      onChange={(e) => setWorkerName(e.target.value)}
+                      placeholder="e.g. Sarah Jenkins"
+                      className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 px-4 py-3 text-sm font-bold text-slate-900 dark:text-white focus:border-[#2E3192] dark:focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800 outline-none transition-all"
                     />
                   </div>
-                </div>
-                <div className="space-y-1.5">
-                  <label className="font-label-md text-on-surface" htmlFor="currency">
-                    Currency
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="currency"
-                      value={currency}
-                      onChange={(e) => setCurrency(e.target.value)}
-                      className="font-body-md w-full appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pr-10 pl-4 focus:border-primary focus:ring-1 focus:ring-primary"
-                    >
-                      <option>USD - US Dollar</option>
-                      <option>EUR - Euro</option>
-                      <option>GBP - British Pound</option>
-                    </select>
-                    <span className="material-symbols-outlined pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate-400">
-                      expand_more
-                    </span>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-black uppercase text-slate-500 ml-1">Country of Residence</label>
+                      <select
+                        value={country}
+                        onChange={(e) => setCountry(e.target.value)}
+                        className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 px-4 py-3 text-sm font-bold text-slate-900 dark:text-white focus:border-[#2E3192] dark:focus:border-indigo-500 outline-none appearance-none"
+                      >
+                        {COUNTRIES.map((c) => <option key={c} value={c} className="dark:bg-slate-900">{c}</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-[11px] font-black uppercase text-slate-500 ml-1">Job Title</label>
+                      <input
+                        type="text"
+                        value={role}
+                        onChange={(e) => setRole(e.target.value)}
+                        placeholder="e.g. Senior Developer"
+                        className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 px-4 py-3 text-sm font-bold text-slate-900 dark:text-white focus:border-[#2E3192] dark:focus:border-indigo-500 outline-none transition-all"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
+              </section>
 
-              <div className="space-y-3">
-                <span className="font-label-md text-on-surface">Payment Frequency</span>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label
-                    className={`relative flex cursor-pointer flex-col rounded-xl border p-4 ${
-                      paymentFrequency === 'monthly'
-                        ? 'border-primary bg-indigo-50/30'
-                        : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="pay_type"
-                      checked={paymentFrequency === 'monthly'}
-                      onChange={() => setPaymentFrequency('monthly')}
-                      className="absolute top-4 right-4 text-primary focus:ring-primary"
-                    />
-                    <span
-                      className={`material-symbols-outlined mb-2 ${paymentFrequency === 'monthly' ? 'text-primary' : 'text-slate-400'}`}
-                    >
-                      calendar_month
-                    </span>
-                    <span
-                      className={`font-label-md ${paymentFrequency === 'monthly' ? 'text-indigo-900' : 'text-slate-900'}`}
-                    >
-                      Monthly
-                    </span>
-                    <span className="text-xs text-slate-500">Fixed rate paid every 30 days</span>
-                  </label>
-                  <label
-                    className={`relative flex cursor-pointer flex-col rounded-xl border p-4 ${
-                      paymentFrequency === 'milestone'
-                        ? 'border-primary bg-indigo-50/30'
-                        : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="pay_type"
-                      checked={paymentFrequency === 'milestone'}
-                      onChange={() => setPaymentFrequency('milestone')}
-                      className="absolute top-4 right-4 text-primary focus:ring-primary"
-                    />
-                    <span
-                      className={`material-symbols-outlined mb-2 ${paymentFrequency === 'milestone' ? 'text-primary' : 'text-slate-400'}`}
-                    >
-                      flag
-                    </span>
-                    <span
-                      className={`font-label-md ${paymentFrequency === 'milestone' ? 'text-indigo-900' : 'text-slate-900'}`}
-                    >
-                      Milestone
-                    </span>
-                    <span className="text-xs text-slate-500">Paid upon completion of tasks</span>
-                  </label>
+              {/* Section 2: Compensation */}
+              <section className="space-y-4 pt-4">
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-[10px] font-black text-[#2E3192] dark:text-indigo-400">02</span>
+                  <h2 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Payment Terms</h2>
                 </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase text-slate-500 ml-1">Rate Amount</label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-400">₪</span>
+                      <input
+                        type="number"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 px-8 py-3 text-sm font-bold text-slate-900 dark:text-white focus:border-[#2E3192] dark:focus:border-indigo-500 outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase text-slate-500 ml-1">Frequency</label>
+                    <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                      <button 
+                        type="button"
+                        onClick={() => setPaymentFrequency('monthly')}
+                        className={`flex-1 py-2 text-[10px] font-black rounded-lg transition-all ${paymentFrequency === 'monthly' ? 'bg-white dark:bg-slate-700 text-[#2E3192] dark:text-white shadow-sm' : 'text-slate-400'}`}
+                      >MONTHLY</button>
+                      <button 
+                        type="button"
+                        onClick={() => setPaymentFrequency('milestone')}
+                        className={`flex-1 py-2 text-[10px] font-black rounded-lg transition-all ${paymentFrequency === 'milestone' ? 'bg-white dark:bg-slate-700 text-[#2E3192] dark:text-white shadow-sm' : 'text-slate-400'}`}
+                      >MILESTONE</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Actions */}
+              <div className="pt-6 flex flex-col sm:flex-row gap-3">
+                <Button 
+                  variant="primary" 
+                  size="lg" 
+                  className={`flex-1 order-1 sm:order-2 font-black transition-all ${!isFormValid ? 'opacity-50 cursor-not-allowed' : 'active:scale-95'}`} 
+                  onClick={handleGenerate}
+                  disabled={!isFormValid} // تعطيل الزر برمجياً
+                >
+                  Generate Contract
+                </Button>
+                <Button 
+                  variant="secondary" 
+                  size="lg" 
+                  className="flex-1 order-2 sm:order-1 font-black dark:bg-slate-800 dark:text-white dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700" 
+                  onClick={() => console.log("Draft Saved")}
+                >
+                  Save Draft
+                </Button>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="font-label-md text-on-surface" htmlFor="provisions">
-                  Additional Provisions
-                </label>
-                <textarea
-                  id="provisions"
-                  rows={3}
-                  value={provisions}
-                  onChange={(e) => setProvisions(e.target.value)}
-                  placeholder="Add specific clauses or equipment requirements..."
-                  className="font-body-md w-full rounded-lg border border-slate-200 px-4 py-2.5 focus:border-primary focus:ring-1 focus:ring-primary"
-                />
-              </div>
             </div>
-            <div className="flex flex-col justify-between gap-4 border-t border-slate-100 bg-slate-50 p-6 sm:flex-row sm:items-center">
-              <button
-                type="button"
-                className="font-label-md px-6 py-2.5 text-slate-600 transition-colors hover:text-slate-900"
-              >
-                Save as Draft
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate(afterSubmitTo)}
-                className="font-label-md rounded-lg bg-primary px-8 py-2.5 text-on-primary shadow-md transition-all hover:bg-indigo-800 active:scale-95"
-              >
-                Generate and Send Contract
-              </button>
-            </div>
-          </div>
+          </Card>
         </div>
 
-        <div className="col-span-12 lg:col-span-5">
-          <div className="lg:sticky lg:top-24">
-            <div className="mb-4 flex items-center justify-between px-2">
-              <h3 className="font-label-md uppercase tracking-widest text-slate-500">
-                Real-time Preview
-              </h3>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  className="p-1.5 text-slate-400 hover:text-slate-600"
-                  aria-label="Zoom"
-                >
-                  <span className="material-symbols-outlined text-xl">zoom_in</span>
-                </button>
-                <button
-                  type="button"
-                  className="p-1.5 text-slate-400 hover:text-slate-600"
-                  aria-label="Print"
-                >
-                  <span className="material-symbols-outlined text-xl">print</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="relative min-h-[700px] overflow-hidden rounded-lg border border-slate-300 bg-white p-12 shadow-xl">
-              <div className="mb-12 flex items-start justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-sm bg-slate-200" />
-                  <span className="font-black tracking-tight text-slate-300">GlobalWork</span>
-                </div>
-                <div className="text-right font-mono text-[10px] text-slate-400">
-                  REF: GW-2023-9942
-                  <br />
-                  VER: 1.0.4
+        {/* Right Column: Preview */}
+        <div className={`col-span-12 lg:col-span-5 ${activeTab === 'form' ? 'hidden lg:block' : 'block'}`}>
+          <div className="sticky top-24">
+            <div className="bg-white border-t-8 border-[#2E3192] shadow-2xl rounded-sm p-8 min-h-[580px] flex flex-col">
+              <div className="flex justify-between items-start mb-12">
+                <div className="text-[#2E3192] font-black italic tracking-tighter">GLOBALWORK.</div>
+                <div className="text-[8px] font-mono text-slate-400 text-right uppercase">
+                  Ref: GW-2026-XQ
                 </div>
               </div>
 
-              <div className="space-y-8">
-                <div className="text-center">
-                  <h2 className="mb-2 font-serif text-2xl font-semibold text-slate-900">
-                    Service Agreement
-                  </h2>
-                  <div className="mx-auto h-0.5 w-16 bg-slate-900" />
-                </div>
-
-                <div className="space-y-4 text-[12px] leading-relaxed text-slate-700">
-                  <p>
-                    This Service Agreement (&quot;Agreement&quot;) is made effective as of{' '}
-                    <span className="border-b border-yellow-200 bg-yellow-50 px-1">
-                      October 24, 2023
-                    </span>
-                    , by and between <strong>GlobalWork Corp</strong> (&quot;Company&quot;) and the
-                    undersigned worker{' '}
-                    <span className="border-b border-yellow-200 bg-yellow-50 px-1">
-                      {previewWorker}
-                    </span>{' '}
-                    (&quot;Contractor&quot;).
-                  </p>
-                  <div>
-                    <p className="mb-1 font-bold text-slate-900">1. SERVICES AND ROLE</p>
-                    <p>
-                      The Contractor agrees to perform services in the capacity of{' '}
-                      <span className="border-b border-yellow-200 bg-yellow-50 px-1">
-                        {previewRole}
-                      </span>
-                      . Contractor shall perform such services in accordance with the standards of the
-                      industry and in compliance with all laws in{' '}
-                      <span className="border-b border-yellow-200 bg-yellow-50 px-1">{country}</span>.
-                    </p>
-                  </div>
-                  <div>
-                    <p className="mb-1 font-bold text-slate-900">2. COMPENSATION</p>
-                    <p>
-                      In consideration for the services provided, Company shall pay Contractor the sum
-                      of{' '}
-                      <span className="border-b border-yellow-200 bg-yellow-50 px-1">
-                        {previewAmount} {previewCurrency}
-                      </span>
-                      . This compensation shall be paid on a{' '}
-                      <span className="border-b border-yellow-200 bg-yellow-50 px-1">
-                        {previewPayType}
-                      </span>{' '}
-                      basis, subject to the terms of the GlobalWork platform.
-                    </p>
-                  </div>
-                  <div>
-                    <p className="mb-1 font-bold text-slate-900">3. CONFIDENTIALITY</p>
-                    <p>
-                      Contractor agrees that during the term of this Agreement and thereafter,
-                      Contractor will not use or disclose to any third party any confidential information
-                      concerning the business or affairs of the Company.
-                    </p>
-                  </div>
-                  <div>
-                    <p className="mb-1 font-bold text-slate-900">4. INTELLECTUAL PROPERTY</p>
-                    <p>
-                      All work product created by the Contractor during the term of this engagement shall
-                      be considered &quot;work for hire&quot; and shall be the sole property of GlobalWork
-                      Corp.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-12 pt-12">
-                  <div className="space-y-6">
-                    <div className="h-10 border-b border-slate-300" />
-                    <p className="text-[10px] text-slate-400 uppercase">For: GlobalWork Corp</p>
-                  </div>
-                  <div className="space-y-6">
-                    <div className="h-10 border-b border-slate-300" />
-                    <p className="text-[10px] text-slate-400 uppercase">For: Contractor</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute right-12 bottom-12 left-12 flex items-center justify-between border-t border-slate-100 pt-8">
-                <span className="text-[9px] text-slate-400">Page 1 of 4</span>
-                <span className="text-[9px] text-slate-400">
-                  Standard Global Compliance Form #882-A
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 flex items-center gap-4 rounded-xl bg-indigo-900 p-4 text-white">
-              <div className="rounded-lg bg-white/10 p-2">
-                <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  verified_user
-                </span>
-              </div>
-              <div>
-                <p className="text-sm font-semibold">Compliance Shield Active</p>
-                <p className="text-xs text-indigo-200">
-                  This contract includes local tax withholding and IP protection for {country}.
+              <h2 className="text-center font-serif text-xl font-bold mb-8 text-slate-800 uppercase tracking-tight">Service Agreement</h2>
+              
+              <div className="text-[11px] leading-relaxed text-slate-600 space-y-6">
+                <p>
+                  This agreement is entered into by <strong>GlobalWork Corp</strong> and 
+                  <span className="bg-yellow-50 px-1 border-b border-yellow-200 mx-1 font-bold text-slate-900">{previewWorker}</span>
+                  residing in <span className="font-bold text-slate-900">{country}</span>.
                 </p>
+
+                <div>
+                  <h4 className="font-black text-slate-900 mb-1">1. POSITION & DUTIES</h4>
+                  <p>Contractor is engaged as <span className="underline font-bold text-slate-900">{previewRole}</span>.</p>
+                </div>
+
+                <div>
+                  <h4 className="font-black text-slate-900 mb-1">2. COMPENSATION</h4>
+                  <p>
+                    A rate of <span className="font-bold text-slate-900">₪{previewAmount}</span> 
+                    payable on a <span className="italic">{paymentFrequency}</span> basis.
+                  </p>
+                </div>
+
+                <div className="pt-10 grid grid-cols-2 gap-8">
+                  <div className="border-t border-slate-200 pt-2 text-[8px] uppercase font-bold text-slate-400">Employer Signature</div>
+                  <div className="border-t border-slate-200 pt-2 text-[8px] uppercase font-bold text-slate-400">Contractor Signature</div>
+                </div>
               </div>
+
+              <div className="mt-auto pt-8 flex justify-between items-center opacity-50 border-t border-slate-50 text-[8px] text-slate-400">
+                <span>Generated via GlobalWork Engine v2.0</span>
+                <span>Page 1 of 1</span>
+              </div>
+            </div>
+
+            {/* Compliance Badge */}
+            <div className="mt-4 bg-emerald-900 dark:bg-emerald-950 rounded-2xl p-4 text-white flex items-center gap-4">
+               <div className="bg-white/20 p-2 rounded-lg">
+                 <i className="material-icons text-emerald-300">verified_user</i>
+               </div>
+               <div>
+                 <p className="text-xs font-black uppercase tracking-widest">Compliance Active</p>
+                 <p className="text-[10px] text-emerald-100 opacity-80">Localized IP protection enabled for {country}.</p>
+               </div>
             </div>
           </div>
         </div>
+
       </div>
     </div>
   )

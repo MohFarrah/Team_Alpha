@@ -1,13 +1,21 @@
-import { AppLayout } from '../../components/layout/AppLayout'
+// 1. استيراد المكون الذي أرسلتِ كوده للتو
 import { CreateContractView } from '../../features/contracts/CreateContractView'
 
-export function DesktopCreateContractPage() {
+// 2. تعريف الـ Props لتطابق ما يتم تمريره من App.tsx
+interface CreateContractPageProps {
+  isDarkMode: boolean;
+  toggleDarkMode: () => void;
+}
+
+// 3. تأكدي أن اسم الدالة مطابق تماماً للاستيراد في App.tsx
+export function DesktopCreateContractPage({ isDarkMode, toggleDarkMode }: CreateContractPageProps) {
   return (
-    <AppLayout device="desktop" role="employer">
+    <div className="w-full min-h-screen bg-transparent animate-in fade-in duration-500">
       <CreateContractView
-        backTo="/desktop/dashboard/employer"
-        afterSubmitTo="/desktop/contracts/details"
+        isDarkMode={isDarkMode}
+        backTo="/desktop/dashboard/employer" // المسار الذي يعود إليه عند الضغط على Cancel
+        afterSubmitTo="/desktop/contracts"   // المسار الذي يذهب إليه بعد Create Contract
       />
-    </AppLayout>
+    </div>
   )
 }

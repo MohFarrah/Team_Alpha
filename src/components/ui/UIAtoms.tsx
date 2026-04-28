@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline'
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -17,18 +17,22 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonProps) {
+  // التحسينات: أضفت font-black وزيادة الـ rounded ليكون "App-like" أكثر
   const base =
-    'font-medium transition-all duration-200 active:scale-95 rounded-lg flex items-center justify-center gap-2'
+    'inline-flex items-center justify-center gap-2 font-black transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:pointer-events-none select-none outline-none'
+  
   const variants: Record<ButtonVariant, string> = {
-    primary: 'bg-[#2E3192] text-white hover:bg-[#1e206b]',
-    secondary: 'bg-white text-[#2E3192] border border-[#2E3192] hover:bg-slate-50',
-    ghost: 'text-slate-500 hover:bg-slate-100',
-    outline: 'border border-slate-200 text-slate-600 hover:border-slate-300',
+    primary: 'bg-[#2E3192] text-white shadow-lg shadow-indigo-100 hover:bg-[#1e206b] hover:shadow-indigo-200',
+    secondary: 'bg-indigo-50 text-[#2E3192] hover:bg-indigo-100',
+    ghost: 'text-slate-500 hover:bg-slate-50 hover:text-slate-900',
+    outline: 'border-2 border-slate-200 text-slate-600 hover:border-[#2E3192] hover:text-[#2E3192]',
+    danger: 'bg-rose-50 text-rose-600 hover:bg-rose-100',
   }
+
   const sizes: Record<ButtonSize, string> = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-6 py-3 text-base',
+    sm: 'px-3 py-1.5 text-[11px] uppercase tracking-wider rounded-lg',
+    md: 'px-5 py-2.5 text-sm rounded-xl',
+    lg: 'px-8 py-4 text-base rounded-2xl shadow-xl', // زر كبير ومريح للموبايل
   }
 
   return (
@@ -48,7 +52,8 @@ type CardProps = {
   subtitle?: string
   footer?: ReactNode
   className?: string
-  /** Dark header/card (e.g. compliance widget) */
+  /** Supports onClick now to avoid the TS error from before */
+  onClick?: () => void
   tone?: 'default' | 'inverse'
 }
 
@@ -59,47 +64,63 @@ export function Card({
   footer,
   className = '',
   tone = 'default',
+  onClick,
 }: CardProps) {
-  const headerBorder =
-    tone === 'inverse' ? 'border-b border-white/20' : 'border-b border-slate-100'
+  // التحسينات: جعلت الحواف دائرية أكثر (2xl) لتناسب تصاميم الـ iOS والـ Fintech الحديثة
+  const containerCls = `
+    overflow-hidden rounded-[1.5rem] border transition-all duration-300
+    ${tone === 'inverse' 
+      ? 'bg-[#2E3192] border-white/10 shadow-2xl shadow-indigo-900/20' 
+      : 'bg-white border-slate-100 shadow-sm hover:shadow-md md:hover:border-slate-200'}
+    ${onClick ? 'cursor-pointer active:scale-[0.98]' : ''}
+    ${className}
+  `
+
+  const headerBorder = tone === 'inverse' ? 'border-b border-white/10' : 'border-b border-slate-50'
   const titleCls = tone === 'inverse' ? 'text-white' : 'text-slate-900'
-  const subtitleCls = tone === 'inverse' ? 'text-slate-300' : 'text-slate-500'
+  const subtitleCls = tone === 'inverse' ? 'text-indigo-200' : 'text-slate-400'
 
   return (
-    <div
-      className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}
-    >
+    <div className={containerCls} onClick={onClick}>
       {(title ?? subtitle) ? (
-        <div className={`flex items-center justify-between px-6 py-4 ${headerBorder}`}>
+        <div className={`px-5 py-4 md:px-6 md:py-5 ${headerBorder}`}>
           <div>
-            {title ? <h3 className={`text-lg font-bold ${titleCls}`}>{title}</h3> : null}
-            {subtitle ? <p className={`text-sm ${subtitleCls}`}>{subtitle}</p> : null}
+            {title ? <h3 className={`text-base md:text-lg font-black tracking-tight ${titleCls}`}>{title}</h3> : null}
+            {subtitle ? <p className={`text-[11px] md:text-xs font-bold uppercase tracking-widest mt-0.5 ${subtitleCls}`}>{subtitle}</p> : null}
           </div>
         </div>
       ) : null}
-      <div className="p-6">{children}</div>
+      
+      <div className="p-5 md:p-6">{children}</div>
+      
       {footer ? (
-        <div className="border-t border-slate-100 bg-slate-50 px-6 py-4">{footer}</div>
+        <div className={`px-5 py-3 md:px-6 md:py-4 bg-slate-50/50 border-t border-slate-50 ${tone === 'inverse' ? 'bg-white/5 border-white/5' : ''}`}>
+          {footer}
+        </div>
       ) : null}
     </div>
   )
 }
 
 const BADGE_STYLES: Record<string, string> = {
-  Active: 'border-indigo-100 bg-indigo-50 text-indigo-700',
-  Completed: 'border-emerald-100 bg-emerald-50 text-emerald-700',
-  Pending: 'border-amber-100 bg-amber-50 text-amber-700',
-  Locked: 'border-blue-100 bg-blue-50 text-blue-700',
-  Failed: 'border-rose-100 bg-rose-50 text-rose-700',
-  Processing: 'border-slate-200 bg-slate-100 text-slate-600',
+  Active: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+  Completed: 'bg-indigo-50 text-[#2E3192] border-indigo-100',
+  Pending: 'bg-amber-50 text-amber-700 border-amber-100',
+  Locked: 'bg-slate-100 text-slate-600 border-slate-200',
+  Failed: 'bg-rose-50 text-rose-700 border-rose-100',
 }
 
 export function StatusBadge({ status }: { status: string }) {
   const cls = BADGE_STYLES[status] ?? BADGE_STYLES.Pending
   return (
     <span
-      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}
+      className={`
+        inline-flex items-center rounded-full border px-2.5 py-0.5 
+        text-[10px] font-black uppercase tracking-tighter
+        ${cls}
+      `}
     >
+      <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current opacity-70" />
       {status}
     </span>
   )

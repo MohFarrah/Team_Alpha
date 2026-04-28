@@ -1,18 +1,22 @@
-import { AppLayout } from '../../components/layout/AppLayout'
 import { TransactionHistoryView } from '../../features/history/TransactionHistoryView'
+
+/**
+ * تم حذف AppLayout من هذه الصفحات لأن التغليف يتم الآن في ملف App.tsx الرئيسي.
+ * هذا يضمن عدم تكرار الـ Sidebar والـ Topbar، ويجعل الكود أكثر قابلية للصيانة.
+ */
 
 export function DesktopTransactionHistoryPage() {
   return (
-    <AppLayout device="desktop" role="employer">
+    <div className="w-full animate-in fade-in duration-500">
       <TransactionHistoryView />
-    </AppLayout>
+    </div>
   )
 }
 
 export function DesktopWorkerTransactionHistoryPage() {
   return (
-    <AppLayout device="desktop" role="worker">
+    <div className="w-full animate-in fade-in duration-500">
       <TransactionHistoryView />
-    </AppLayout>
+    </div>
   )
 }

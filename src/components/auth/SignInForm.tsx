@@ -1,8 +1,5 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-
-import { GOOGLE_ICON } from './AuthPageChrome'
-
 import type { AuthBasePath } from './SignUpForm'
 
 type SignInFormProps = {
@@ -18,21 +15,29 @@ export function SignInForm({ basePath }: SignInFormProps) {
   }
 
   return (
-    <div className="auth-card rounded-xl border border-surface-variant bg-surface-container-lowest p-8">
-      <div className="mb-8 text-center">
-        <h1 className="font-display mb-1 text-h1 text-on-surface">Sign in</h1>
-        <p className="font-body-md text-on-surface-variant">
-          Welcome back to the world&apos;s most compliant global payroll network.
+    <div className="w-full max-w-md mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-10 shadow-2xl shadow-slate-200/50 dark:shadow-none transition-all duration-300">
+      
+      {/* Header Section */}
+      <div className="mb-10 text-center">
+        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 mb-4">
+          <span className="material-symbols-outlined text-3xl">shield_person</span>
+        </div>
+        <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">
+          Secure Sign In
+        </h1>
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 leading-relaxed px-4">
+          Enter your credentials to access your global workspace.
         </p>
       </div>
 
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); afterAuth() }}>
-        <div>
-          <label className="font-label-md mb-1 block text-on-surface" htmlFor={`si-email-${basePath}`}>
+      <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); afterAuth() }}>
+        {/* Email Field */}
+        <div className="space-y-2">
+          <label className="text-[11px] font-black uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500 ml-1" htmlFor={`si-email-${basePath}`}>
             Work Email
           </label>
-          <div className="relative">
-            <span className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[20px] text-outline">
+          <div className="relative group">
+            <span className="material-symbols-outlined absolute top-1/2 left-4 -translate-y-1/2 text-[20px] text-slate-400 group-focus-within:text-indigo-500 transition-colors">
               mail
             </span>
             <input
@@ -41,16 +46,21 @@ export function SignInForm({ basePath }: SignInFormProps) {
               autoComplete="email"
               required
               placeholder="name@company.com"
-              className="font-body-md w-full rounded-lg border border-outline-variant bg-white py-4 pr-4 pl-10 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 py-4 pr-4 pl-12 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800"
             />
           </div>
         </div>
-        <div>
-          <label className="font-label-md mb-1 block text-on-surface" htmlFor={`si-password-${basePath}`}>
-            Password
-          </label>
-          <div className="relative">
-            <span className="material-symbols-outlined pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[20px] text-outline">
+
+        {/* Password Field */}
+        <div className="space-y-2">
+          <div className="flex justify-between items-center px-1">
+            <label className="text-[11px] font-black uppercase tracking-[0.15em] text-slate-400 dark:text-slate-500" htmlFor={`si-password-${basePath}`}>
+              Password
+            </label>
+            <button type="button" className="text-[10px] font-black text-indigo-500 hover:text-indigo-600 transition-colors uppercase tracking-tight">Forgot?</button>
+          </div>
+          <div className="relative group">
+            <span className="material-symbols-outlined absolute top-1/2 left-4 -translate-y-1/2 text-[20px] text-slate-400 group-focus-within:text-indigo-500 transition-colors">
               lock
             </span>
             <input
@@ -58,54 +68,41 @@ export function SignInForm({ basePath }: SignInFormProps) {
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
-              className="font-body-md w-full rounded-lg border border-outline-variant bg-white py-4 pr-12 pl-10 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary"
+              placeholder="••••••••"
+              className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 py-4 pr-12 pl-12 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800"
             />
             <button
               type="button"
-              className="material-symbols-outlined absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0 text-[20px] text-outline"
+              className="absolute top-1/2 right-3 -translate-y-1/2 p-2 text-slate-400 hover:text-indigo-500 transition-colors"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? 'visibility_off' : 'visibility'}
+              <span className="material-symbols-outlined text-[20px]">
+                {showPassword ? 'visibility_off' : 'visibility'}
+              </span>
             </button>
           </div>
         </div>
+
+        {/* Submit Button */}
         <button
           type="submit"
-          className="font-label-md w-full rounded-lg bg-primary py-4 text-on-primary shadow-md transition-all hover:bg-primary-container active:scale-[0.98]"
+          className="w-full rounded-xl bg-indigo-600 py-4 text-sm font-black text-white shadow-xl shadow-indigo-200 dark:shadow-none transition-all hover:bg-indigo-700 hover:-translate-y-0.5 active:scale-[0.98] mt-4"
         >
-          Sign In
+          SIGN IN TO SYSTEM
         </button>
       </form>
 
-      <div className="relative my-10">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-outline-variant" />
-        </div>
-        <div className="relative flex justify-center text-sm">
-          <span className="font-label-sm bg-surface-container-lowest px-4 text-on-surface-variant">
-            OR CONTINUE WITH
-          </span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <button
-          type="button"
-          className="font-label-md flex items-center justify-center gap-2 rounded-lg border border-outline-variant py-4 transition-colors hover:bg-surface-container-low"
-        >
-          <img src={GOOGLE_ICON} alt="Google" className="h-5 w-5" />
-          Google
-        </button>
-        <button
-          type="button"
-          className="font-label-md flex items-center justify-center gap-2 rounded-lg border border-outline-variant py-4 transition-colors hover:bg-surface-container-low"
-        >
-          <span className="material-symbols-outlined text-[#1877F2]" style={{ fontVariationSettings: "'FILL' 1" }}>
-            social_leaderboard
-          </span>
-          Facebook
-        </button>
+      {/* Register Link Section */}
+      <div className="mt-12 text-center border-t border-slate-50 dark:border-slate-800 pt-8">
+        <p className="text-[13px] font-bold text-slate-400">
+          Don't have an account? 
+          <button 
+            onClick={() => navigate('/desktop/register')} 
+            className="ml-2 text-indigo-500 hover:text-indigo-600 hover:underline transition-all"
+          >
+            Create yours now
+          </button>
+        </p>
       </div>
     </div>
   )
