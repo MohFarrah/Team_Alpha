@@ -19,3 +19,4 @@ Vite + React + TypeScript app for the GlobalWork UI. Layout, dashboards, and the
 ## Configuration
 
 Copy `.env.example` to `.env` and set variables there. Do not commit `.env`.
+
