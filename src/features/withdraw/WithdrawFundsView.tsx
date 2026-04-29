@@ -1,9 +1,5 @@
-import { useState, useMemo } from 'react'
+﻿import { useState, useMemo } from 'react'
 import { Button, Card } from '../../components/ui/UIAtoms'
-
-interface WithdrawProps {
-  isDarkMode?: boolean;
-}
 
 // --- المكونات الفرعية (Sub-Components) ---
 function MethodItem({
@@ -24,13 +20,13 @@ function MethodItem({
       onClick={onClick}
       className={`flex cursor-pointer items-center justify-between rounded-2xl border-2 p-4 transition-all duration-200 ${
         active 
-          ? 'border-[#2E3192] bg-indigo-50/50 dark:bg-indigo-500/10 scale-[1.02]' 
+          ? 'border-primary bg-primary-fixed/50 dark:bg-primary-container/10 scale-[1.02]' 
           : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-slate-200 dark:hover:border-slate-700'
       }`}
     >
       <div className="flex items-center gap-4">
         <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${
-            active ? 'bg-[#2E3192] text-white shadow-lg' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
+            active ? 'bg-primary text-white shadow-lg' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
           }`}
         >
           <i className="material-icons text-2xl">{icon}</i>
@@ -41,7 +37,7 @@ function MethodItem({
         </div>
       </div>
       <div className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
-          active ? 'border-[#2E3192] bg-[#2E3192]' : 'border-slate-200 dark:border-slate-700'
+          active ? 'border-primary bg-primary' : 'border-slate-200 dark:border-slate-700'
         }`}
       >
         {active && <i className="material-icons text-white text-sm">check</i>}
@@ -60,7 +56,7 @@ function SummaryRow({ label, value, color = 'text-slate-900 dark:text-white' }: 
 }
 
 // --- المكون الرئيسي ---
-export function WithdrawFundsView({ isDarkMode }: WithdrawProps) {
+export function WithdrawFundsView() {
   // الحالات (States)
   const [amount, setAmount] = useState('2500.00')
   const [selectedMethod, setSelectedMethod] = useState<'bank' | 'wise'>('bank')
@@ -120,11 +116,11 @@ const handleConfirmWithdrawal = () => {
                     type="number"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-full rounded-2xl border-2 border-slate-50 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B0E14] py-6 pl-12 pr-16 text-3xl font-black outline-none focus:border-[#2E3192] dark:focus:border-indigo-500 text-slate-900 dark:text-white transition-all"
+                    className="w-full rounded-2xl border-2 border-slate-50 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0B0E14] py-6 pl-12 pr-16 text-3xl font-black outline-none focus:border-primary dark:focus:border-primary-container text-slate-900 dark:text-white transition-all"
                   />
                   <button 
                     onClick={handleWithdrawMax}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-black text-[#2E3192] dark:text-indigo-400 shadow-sm border border-slate-100 dark:border-slate-700 hover:scale-105 transition-transform"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-black text-primary dark:text-primary-fixed-dim shadow-sm border border-slate-100 dark:border-slate-700 hover:scale-105 transition-transform"
                   >
                     MAX
                   </button>
@@ -132,7 +128,7 @@ const handleConfirmWithdrawal = () => {
               </div>
 
               {/* Conversion Display */}
-              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-0 justify-between rounded-2xl bg-slate-900 dark:bg-indigo-950/40 border border-slate-800 p-5 text-white overflow-hidden relative group transition-all">
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-0 justify-between rounded-2xl bg-slate-900 dark:bg-on-primary-fixed/40 border border-slate-800 p-5 text-white overflow-hidden relative group transition-all">
                 <div className="flex items-center gap-4 z-10">
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400 text-slate-900 shadow-lg shadow-amber-400/20">
                     <i className="material-icons font-bold">payments</i>
@@ -144,12 +140,12 @@ const handleConfirmWithdrawal = () => {
                 </div>
                 
                 <div className="h-10 w-10 flex items-center justify-center rounded-full bg-slate-800 border border-slate-700 z-10 sm:absolute sm:left-1/2 sm:-translate-x-1/2">
-                   <i className="material-icons text-slate-400 group-hover:text-indigo-400 transition-colors">sync_alt</i>
+                   <i className="material-icons text-slate-400 group-hover:text-primary-fixed-dim transition-colors">sync_alt</i>
                 </div>
 
                 <div className="text-center sm:text-right z-10">
                   <p className="text-[10px] font-black uppercase text-slate-400">Receiving Approx.</p>
-                  <p className="text-xl font-black text-indigo-400 uppercase tracking-tight">{receivedAmount} EGP</p>
+                  <p className="text-xl font-black text-primary-fixed-dim uppercase tracking-tight">{receivedAmount} EGP</p>
                 </div>
               </div>
             </div>
@@ -158,7 +154,7 @@ const handleConfirmWithdrawal = () => {
           {/* Methods List */}
           <div className="space-y-4">
             <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest px-1 flex items-center gap-2">
-              <i className="material-icons text-lg text-[#2E3192] dark:text-indigo-400">account_balance_wallet</i> Withdrawal Destination
+              <i className="material-icons text-lg text-primary dark:text-primary-fixed-dim">account_balance_wallet</i> Withdrawal Destination
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <MethodItem 
@@ -181,7 +177,7 @@ const handleConfirmWithdrawal = () => {
             <Button 
               variant="outline" 
               onClick={() => setIsModalOpen(true)}
-              className="w-full border-2 border-dashed border-slate-200 dark:border-slate-800 py-8 dark:text-slate-400 dark:hover:bg-slate-800/30 hover:border-[#2E3192] transition-all group"
+              className="w-full border-2 border-dashed border-slate-200 dark:border-slate-800 py-8 dark:text-slate-400 dark:hover:bg-slate-800/30 hover:border-primary transition-all group"
             >
               <div className="flex flex-col items-center gap-1">
                 <i className="material-icons text-2xl group-hover:scale-110 transition-transform">add_circle</i>
@@ -204,7 +200,7 @@ const handleConfirmWithdrawal = () => {
                 <div className="flex items-end justify-between">
                   <div>
                     <p className="text-[10px] font-black uppercase text-slate-400 tracking-tighter">Total to Receive</p>
-                    <p className="text-3xl font-black text-[#2E3192] dark:text-indigo-400 leading-none mt-1">{receivedAmount}</p>
+                    <p className="text-3xl font-black text-primary dark:text-primary-fixed-dim leading-none mt-1">{receivedAmount}</p>
                   </div>
                   <p className="text-lg font-black text-slate-400 mb-1">EGP</p>
                 </div>
@@ -217,7 +213,7 @@ const handleConfirmWithdrawal = () => {
   size="lg" 
   disabled={isProcessing}
   onClick={handleConfirmWithdrawal}
-  className="w-full py-8 text-xl font-black uppercase tracking-[0.2em] shadow-2xl shadow-indigo-500/20 dark:shadow-none bg-[#2E3192] dark:bg-indigo-600 hover:bg-indigo-800 dark:hover:bg-indigo-500 hover:-translate-y-1 transition-all active:scale-95 text-white disabled:opacity-70 disabled:cursor-not-allowed"
+  className="w-full py-8 text-xl font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 dark:shadow-none bg-primary dark:bg-primary hover:bg-primary-hover dark:hover:bg-primary-container hover:-translate-y-1 transition-all active:scale-95 text-white disabled:opacity-70 disabled:cursor-not-allowed"
 >
   {isProcessing ? (
     <div className="flex items-center gap-3">
@@ -258,7 +254,7 @@ const handleConfirmWithdrawal = () => {
       </div>
 
       <Button 
-        className="w-full bg-[#2E3192] text-white py-4 font-bold rounded-xl"
+        className="w-full bg-primary text-white py-4 font-bold rounded-xl"
         onClick={() => setIsSuccess(false)}
       >
         Back to Dashboard
@@ -294,8 +290,8 @@ const handleConfirmWithdrawal = () => {
               </div>
 
               <div className="space-y-4">
-                <button className="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-all text-left group">
-                  <div className="h-12 w-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[#2E3192] dark:text-indigo-400 group-hover:bg-[#2E3192] group-hover:text-white transition-all">
+                <button className="w-full flex items-center gap-4 p-4 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-primary-fixed dark:hover:bg-on-primary-fixed/30 transition-all text-left group">
+                  <div className="h-12 w-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-primary dark:text-primary-fixed-dim group-hover:bg-primary group-hover:text-white transition-all">
                     <i className="material-icons text-2xl">account_balance</i>
                   </div>
                   <div>
@@ -318,7 +314,7 @@ const handleConfirmWithdrawal = () => {
   className={`
     w-full mt-8 font-black uppercase tracking-widest text-sm py-4 transition-all
     /* حالة اللايت مود: لون أزرق واضح */
-    bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-100
+    bg-primary text-white hover:bg-primary-hover shadow-md shadow-primary/15
     /* حالة الدارك مود: لون متناسق وداكن */
     dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:shadow-none
   `}

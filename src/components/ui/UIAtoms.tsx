@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+﻿import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger'
 type ButtonSize = 'sm' | 'md' | 'lg'
@@ -22,10 +22,10 @@ export function Button({
     'inline-flex items-center justify-center gap-2 font-black transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:pointer-events-none select-none outline-none'
   
   const variants: Record<ButtonVariant, string> = {
-    primary: 'bg-[#2E3192] text-white shadow-lg shadow-indigo-100 hover:bg-[#1e206b] hover:shadow-indigo-200',
-    secondary: 'bg-indigo-50 text-[#2E3192] hover:bg-indigo-100',
+    primary: 'bg-primary text-white shadow-lg shadow-primary/15 hover:bg-primary-hover hover:shadow-primary/20',
+    secondary: 'bg-primary-fixed text-primary hover:bg-primary-fixed',
     ghost: 'text-slate-500 hover:bg-slate-50 hover:text-slate-900',
-    outline: 'border-2 border-slate-200 text-slate-600 hover:border-[#2E3192] hover:text-[#2E3192]',
+    outline: 'border-2 border-slate-200 text-slate-600 hover:border-primary hover:text-primary',
     danger: 'bg-rose-50 text-rose-600 hover:bg-rose-100',
   }
 
@@ -70,7 +70,7 @@ export function Card({
   const containerCls = `
     overflow-hidden rounded-[1.5rem] border transition-all duration-300
     ${tone === 'inverse' 
-      ? 'bg-[#2E3192] border-white/10 shadow-2xl shadow-indigo-900/20' 
+      ? 'bg-primary border-white/10 shadow-2xl shadow-primary/25' 
       : 'bg-white border-slate-100 shadow-sm hover:shadow-md md:hover:border-slate-200'}
     ${onClick ? 'cursor-pointer active:scale-[0.98]' : ''}
     ${className}
@@ -78,7 +78,7 @@ export function Card({
 
   const headerBorder = tone === 'inverse' ? 'border-b border-white/10' : 'border-b border-slate-50'
   const titleCls = tone === 'inverse' ? 'text-white' : 'text-slate-900'
-  const subtitleCls = tone === 'inverse' ? 'text-indigo-200' : 'text-slate-400'
+  const subtitleCls = tone === 'inverse' ? 'text-primary-fixed' : 'text-slate-400'
 
   return (
     <div className={containerCls} onClick={onClick}>
@@ -104,7 +104,7 @@ export function Card({
 
 const BADGE_STYLES: Record<string, string> = {
   Active: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-  Completed: 'bg-indigo-50 text-[#2E3192] border-indigo-100',
+  Completed: 'bg-primary-fixed text-primary border-primary-fixed',
   Pending: 'bg-amber-50 text-amber-700 border-amber-100',
   Locked: 'bg-slate-100 text-slate-600 border-slate-200',
   Failed: 'bg-rose-50 text-rose-700 border-rose-100',

@@ -16,7 +16,7 @@ export function DesktopEscrowPaymentsPage() {
 export function DesktopWorkerEscrowPaymentsPage() {
   return (
     <div className="w-full animate-in fade-in duration-500">
-      <EscrowPaymentsView />
+      <EscrowPaymentsView backTo="/desktop/dashboard/worker" backLabel="Back to dashboard" />
     </div>
   )
 }

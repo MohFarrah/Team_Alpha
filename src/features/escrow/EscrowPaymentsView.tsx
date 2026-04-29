@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+﻿import { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 
 type EscrowStatus = 'ESCROWED' | 'RELEASED' | 'PROCESSING';
 
@@ -28,11 +29,16 @@ function statusBadge(status: EscrowStatus) {
   };
   return configs[status];
 }
-interface EscrowPaymentsViewProps {
-  isDarkMode?: boolean;
+type EscrowPaymentsViewProps = {
+  /** Parent hub when leaving escrow (employer: Payments hub; worker: dashboard). */
+  backTo?: string
+  backLabel?: string
 }
 
-export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
+export function EscrowPaymentsView({
+  backTo = '/desktop/payments',
+  backLabel = 'Back to payments',
+}: EscrowPaymentsViewProps) {
     const [rows, setRows] = useState<EscrowRow[]>(INITIAL_ROWS);
   const [searchTerm, setSearchTerm] = useState('');
   const [showSearch, setShowSearch] = useState(false);
@@ -77,13 +83,20 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-4 md:p-6 space-y-8 bg-slate-50 dark:bg-[#0B0E14] min-h-screen text-slate-600 dark:text-slate-300 transition-colors duration-300">
-      
+    <div className="mx-auto w-full max-w-7xl space-y-8 p-4 text-slate-600 transition-colors duration-300 animate-in fade-in duration-500 md:p-6 dark:text-slate-300">
+      <Link
+        to={backTo}
+        className="inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-hover dark:text-primary-fixed-dim dark:hover:text-primary-fixed-dim"
+      >
+        <span className="material-icons text-base leading-none">arrow_back</span>
+        {backLabel}
+      </Link>
+
       {/* Breadcrumbs */}
       <nav className="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-400 dark:text-slate-600 uppercase tracking-widest">
         <span>Enterprise Finance</span>
         <span className="material-symbols-outlined text-[10px]">chevron_right</span>
-        <span className="text-indigo-600 dark:text-indigo-400">Escrow & Payments</span>
+        <span className="text-primary dark:text-primary-fixed-dim">Escrow & Payments</span>
       </nav>
 
       {/* Header */}
@@ -93,11 +106,11 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
           <p className="text-slate-500 dark:text-slate-400">Monitor locked assets and release cycles across global contracts.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
-          <button onClick={() => alert('Exporting...')} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161B22] px-5 py-2.5 text-sm font-bold text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-all shadow-sm">
+          <button onClick={() => alert('Exporting...')} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-all hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800">
             <span className="material-symbols-outlined text-lg text-slate-400">file_download</span>
             Export Report
           </button>
-          <button onClick={handleReleaseAll} className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-black text-white shadow-lg shadow-indigo-500/20 hover:bg-indigo-700 transition-all">
+          <button onClick={handleReleaseAll} className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-white shadow-lg shadow-primary/20 hover:bg-primary-hover transition-all">
             <span className="material-symbols-outlined text-lg">account_balance</span>
             Release All Eligible
           </button>
@@ -107,11 +120,11 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
       {/* Stats Cards */}
       <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[
-          { label: 'Total Value Managed', val: '$1,420,850.00', change: '+12%', icon: 'show_chart', color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-500/10' },
+          { label: 'Total Value Managed', val: '$1,420,850.00', change: '+12%', icon: 'show_chart', color: 'text-primary dark:text-primary-fixed-dim', bg: 'bg-primary-container/10' },
           { label: 'Locked in Escrow', val: '$584,200.00', sub: '41% of total', icon: 'lock', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-500/10', bar: '41%' },
           { label: 'Released Funds (MTD)', val: '$836,650.00', sub: 'ON TRACK', icon: 'verified', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-500/10' }
         ].map((stat, i) => (
-          <div key={i} className="p-6 bg-white dark:bg-[#161B22] rounded-2xl border border-slate-200 dark:border-slate-800/50 shadow-sm dark:shadow-xl">
+          <div key={i} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-sm">
             <div className="flex justify-between items-start mb-4">
               <div className={`p-2 ${stat.bg} rounded-lg ${stat.color}`}>
                 <span className="material-symbols-outlined">{stat.icon}</span>
@@ -133,7 +146,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-8 space-y-4">
-          <div className="bg-white dark:bg-[#161B22] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-2xl overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-sm">
             <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
               <h3 className="font-black text-slate-900 dark:text-white uppercase text-sm tracking-tight">Recent Transactions</h3>
               <div className="flex items-center gap-2">
@@ -142,11 +155,11 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
                     autoFocus
                     type="text"
                     placeholder="Search..."
-                    className="text-xs bg-slate-50 dark:bg-[#0B0E14] border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 outline-none text-slate-900 dark:text-white focus:border-indigo-500 transition-all"
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 outline-none transition-all focus:border-primary-container dark:border-slate-800 dark:bg-slate-800 dark:text-white"
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 )}
-                <button onClick={() => setShowSearch(!showSearch)} className="p-2 text-slate-400 hover:text-indigo-600 dark:hover:text-white transition-colors">
+                <button onClick={() => setShowSearch(!showSearch)} className="p-2 text-slate-400 hover:text-primary dark:hover:text-white transition-colors">
                   <span className="material-symbols-outlined">search</span>
                 </button>
               </div>
@@ -155,7 +168,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
             <div className="overflow-x-auto">
               <table className="w-full hidden sm:table text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-[#1C2128] text-[10px] uppercase tracking-widest text-slate-500 font-black">
+                  <tr className="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                     <th className="px-6 py-4">Contract / Entity</th>
                     <th className="px-6 py-4">Status</th>
                     <th className="px-6 py-4 text-right">Amount</th>
@@ -169,7 +182,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
                       <tr key={row.trxId} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-4">
-                            <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-all">
+                            <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:text-primary dark:group-hover:text-primary-fixed-dim transition-all">
                               <span className="material-symbols-outlined">{row.icon}</span>
                             </div>
                             <div>
@@ -189,7 +202,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
                           <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">{row.subline}</p>
                         </td>
                         <td className="px-6 py-5 text-right">
-                          <button className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors uppercase tracking-widest">
+                          <button className="text-[11px] font-black text-primary dark:text-primary-fixed-dim hover:text-primary-hover dark:hover:text-primary-fixed-dim transition-colors uppercase tracking-widest">
                             {row.actionLabel}
                           </button>
                         </td>
@@ -201,7 +214,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
             </div>
 
             {/* Pagination */}
-            <div className="px-6 py-4 bg-slate-50 dark:bg-[#1C2128] flex justify-between items-center border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/80">
               <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
                 Showing {currentTableData.length} of {filteredRows.length} results
               </p>
@@ -209,7 +222,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
                 <button onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30">
                   <span className="material-symbols-outlined">chevron_left</span>
                 </button>
-                <span className="px-3 py-1 bg-indigo-600 text-white rounded text-xs font-black">{currentPage}</span>
+                <span className="px-3 py-1 bg-primary text-white rounded text-xs font-black">{currentPage}</span>
                 <button onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30">
                   <span className="material-symbols-outlined">chevron_right</span>
                 </button>
@@ -220,7 +233,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
 
         <aside className="lg:col-span-4 space-y-6">
           {/* Currency Distribution Card */}
-          <div className="bg-white dark:bg-[#161B22] rounded-2xl border border-slate-200 dark:border-slate-800 p-8 shadow-sm dark:shadow-2xl">
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-sm">
             <div className="flex items-center justify-between mb-8">
               <div>
                 <h3 className="font-black text-slate-900 dark:text-white uppercase text-sm tracking-tight">Currency Distribution</h3>
@@ -232,8 +245,8 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
             <div className="flex justify-center mb-10">
               <div className="w-40 h-40 relative">
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                  <circle cx="18" cy="18" r="16" fill="none" className="stroke-slate-100 dark:stroke-[#1C2128]" strokeWidth="4"></circle>
-                  <circle cx="18" cy="18" r="16" fill="none" stroke="#4F46E5" strokeWidth="4" strokeDasharray="76, 100" strokeLinecap="round"></circle>
+                  <circle cx="18" cy="18" r="16" fill="none" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="4"></circle>
+                  <circle cx="18" cy="18" r="16" fill="none" stroke="var(--color-primary)" strokeWidth="4" strokeDasharray="76, 100" strokeLinecap="round"></circle>
                   <circle cx="18" cy="18" r="16" fill="none" stroke="#FBBF24" strokeWidth="4" strokeDasharray="15, 100" strokeDashoffset="-76" strokeLinecap="round"></circle>
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -245,7 +258,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
 
             <div className="space-y-4">
               {[
-                { color: 'bg-indigo-500', label: 'USD', percent: '76%', amount: '$1.08M' },
+                { color: 'bg-primary-container', label: 'USD', percent: '76%', amount: '$1.08M' },
                 { color: 'bg-amber-400', label: 'EUR', percent: '15%', amount: '$213K' }
               ].map((cur) => (
                 <div key={cur.label}>
@@ -265,7 +278,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
           </div>
 
           {/* Payout Window */}
-          <div className="bg-indigo-600 rounded-2xl p-6 text-white shadow-xl shadow-indigo-900/20 relative overflow-hidden">
+          <div className="bg-primary rounded-2xl p-6 text-white shadow-xl shadow-primary/25 relative overflow-hidden">
             <div className="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
             <h3 className="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-80">Next Payout Window</h3>
             
@@ -283,7 +296,7 @@ export function EscrowPaymentsView({ isDarkMode }: EscrowPaymentsViewProps) {
             <button
               onClick={handleVerify}
               disabled={isVerifying}
-              className="w-full bg-white text-indigo-900 py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-indigo-50 transition-all flex items-center justify-center gap-2"
+              className="w-full bg-white text-on-primary-fixed py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-primary-fixed transition-all flex items-center justify-center gap-2"
             >
               {isVerifying ? 'Verifying...' : <><span className="material-symbols-outlined text-sm">verified_user</span> Verify Milestones</>}
             </button>

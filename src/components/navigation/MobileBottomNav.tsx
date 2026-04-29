@@ -1,22 +1,22 @@
-import { Link, useLocation } from 'react-router-dom'
-import type { NavRole } from './Sidebar'
+﻿import { Link, useLocation } from 'react-router-dom'
+import { isEmployerNavActive, type NavRole } from './Sidebar'
 
 type Item = { to: string; icon: string; label: string }
 
 function itemsForRole(role: NavRole): Item[] {
   if (role === 'employer') {
     return [
-      { to: '/m/dashboard/employer', icon: 'dashboard', label: 'Dashboard' },
-      { to: '/m/contracts/details', icon: 'description', label: 'Contracts' },
-      { to: '/m/payments/escrow', icon: 'payments', label: 'Payments' },
-      { to: '/m/auth', icon: 'person', label: 'Profile' },
+      { to: '/desktop/dashboard/employer', icon: 'dashboard', label: 'Dashboard' },
+      { to: '/desktop/contracts', icon: 'description', label: 'Contracts' },
+      { to: '/desktop/payments', icon: 'payments', label: 'Payments' },
+      { to: '/desktop/profile', icon: 'person', label: 'Profile' },
     ]
   }
   return [
     { to: '/m/landing', icon: 'dashboard', label: 'Home' },
     { to: '/m/withdraw', icon: 'account_balance_wallet', label: 'Withdraw' },
     { to: '/m/payments/escrow', icon: 'payments', label: 'Payments' },
-    { to: '/m/auth', icon: 'person', label: 'Profile' },
+    { to: '/profile', icon: 'person', label: 'Profile' },
   ]
 }
 
@@ -31,18 +31,19 @@ export function MobileBottomNav({ role }: { role: NavRole }) {
       */}
       <div className="flex justify-around items-center pt-3 pb-[env(safe-area-inset-bottom,1.25rem)] px-2 max-w-md mx-auto">
         {items.map((item) => {
-          const active = location.pathname === item.to
+          const active =
+            role === 'employer' ? isEmployerNavActive(location.pathname, item.to) : location.pathname === item.to
           return (
             <Link
               key={item.to}
               to={item.to}
               className={`relative flex flex-col items-center gap-1.5 transition-all duration-300 active:scale-90 ${
-                active ? 'text-[#2E3192]' : 'text-slate-400 hover:text-slate-600'
+                active ? 'text-primary' : 'text-slate-400 hover:text-slate-600'
               }`}
             >
               {/* مؤشر خلفية خفيف للأيقونة النشطة */}
               <div className={`flex items-center justify-center rounded-2xl px-5 py-1.5 transition-all duration-300 ${
-                active ? 'bg-indigo-50/80 shadow-inner' : 'bg-transparent'
+                active ? 'bg-primary-fixed/80 shadow-inner' : 'bg-transparent'
               }`}>
                 <i className={`material-icons text-2xl transition-transform ${active ? 'scale-110' : 'scale-100'}`}>
                   {item.icon}
@@ -57,7 +58,7 @@ export function MobileBottomNav({ role }: { role: NavRole }) {
 
               {/* نقطة صغيرة أسفل العنصر النشط */}
               {active && (
-                <span className="absolute -top-1 w-1 h-1 bg-[#2E3192] rounded-full shadow-[0_0_8px_#2E3192]" />
+                <span className="absolute -top-1 w-1 h-1 bg-primary rounded-full shadow-[0_0_8px_var(--color-primary)]" />
               )}
             </Link>
           )

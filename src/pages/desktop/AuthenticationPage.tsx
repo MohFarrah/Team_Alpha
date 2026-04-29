@@ -2,13 +2,13 @@ import { AuthPageChrome } from '../../components/auth/AuthPageChrome'
 import { SignInForm } from '../../components/auth/SignInForm'
 
 interface AuthPageProps {
-  isDarkMode: boolean;
-  toggleDarkMode: () => void;
+  isDarkMode: boolean
+  toggleDarkMode: () => void
 }
 
 export function DesktopAuthenticationPage({ isDarkMode, toggleDarkMode }: AuthPageProps) {
   return (
-    <AuthPageChrome 
+    <AuthPageChrome
       headerPrompt="Don't have an account?"
       headerActionLabel="Sign Up"
       headerActionTo="/desktop/register"

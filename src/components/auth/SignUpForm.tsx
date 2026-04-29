@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 export type AuthBasePath = '/desktop' | '/m'
@@ -26,7 +26,7 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
       
       {/* Header Section */}
       <div className="mb-8 text-center">
-        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 mb-4">
+        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-fixed dark:bg-on-primary-fixed/30 text-primary dark:text-primary-fixed-dim mb-4">
           <span className="material-symbols-outlined text-3xl">person_add</span>
         </div>
         <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-2 tracking-tight">
@@ -48,18 +48,18 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
             onClick={() => setRole('employer')}
             className={`group relative flex flex-col items-center gap-2 rounded-xl border-2 py-4 transition-all ${
               role === 'employer'
-                ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20'
+                ? 'border-primary bg-primary-fixed/50 dark:bg-on-primary-fixed/20'
                 : 'border-slate-100 dark:border-slate-800 bg-transparent hover:border-slate-200 dark:hover:border-slate-700'
             }`}
           >
-            <span className={`material-symbols-outlined text-2xl ${role === 'employer' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
+            <span className={`material-symbols-outlined text-2xl ${role === 'employer' ? 'text-primary dark:text-primary-fixed-dim' : 'text-slate-400'}`}>
               business
             </span>
-            <span className={`text-xs font-black uppercase tracking-wider ${role === 'employer' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
+            <span className={`text-xs font-black uppercase tracking-wider ${role === 'employer' ? 'text-primary dark:text-primary-fixed-dim' : 'text-slate-400'}`}>
               Employer
             </span>
             {role === 'employer' && (
-              <span className="material-symbols-outlined absolute top-2 right-2 text-indigo-600 text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+              <span className="material-symbols-outlined absolute top-2 right-2 text-primary text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
             )}
           </button>
 
@@ -68,18 +68,18 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
             onClick={() => setRole('worker')}
             className={`group relative flex flex-col items-center gap-2 rounded-xl border-2 py-4 transition-all ${
               role === 'worker'
-                ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-900/20'
+                ? 'border-primary bg-primary-fixed/50 dark:bg-on-primary-fixed/20'
                 : 'border-slate-100 dark:border-slate-800 bg-transparent hover:border-slate-200 dark:hover:border-slate-700'
             }`}
           >
-            <span className={`material-symbols-outlined text-2xl ${role === 'worker' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
+            <span className={`material-symbols-outlined text-2xl ${role === 'worker' ? 'text-primary dark:text-primary-fixed-dim' : 'text-slate-400'}`}>
               person
             </span>
-            <span className={`text-xs font-black uppercase tracking-wider ${role === 'worker' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
+            <span className={`text-xs font-black uppercase tracking-wider ${role === 'worker' ? 'text-primary dark:text-primary-fixed-dim' : 'text-slate-400'}`}>
               Worker
             </span>
             {role === 'worker' && (
-              <span className="material-symbols-outlined absolute top-2 right-2 text-indigo-600 text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+              <span className="material-symbols-outlined absolute top-2 right-2 text-primary text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
             )}
           </button>
         </div>
@@ -99,7 +99,7 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
             Work Email
           </label>
           <div className="relative group">
-            <span className="material-symbols-outlined absolute top-1/2 left-4 -translate-y-1/2 text-[20px] text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+            <span className="material-symbols-outlined absolute top-1/2 left-4 -translate-y-1/2 text-[20px] text-slate-400 group-focus-within:text-primary-container transition-colors">
               mail
             </span>
             <input
@@ -108,7 +108,7 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
               autoComplete="email"
               required
               placeholder="name@company.com"
-              className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 py-3.5 pr-4 pl-12 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800"
+              className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 py-3.5 pr-4 pl-12 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-primary-container focus:bg-white dark:focus:bg-slate-800"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
             Set Password
           </label>
           <div className="relative group">
-            <span className="material-symbols-outlined absolute top-1/2 left-4 -translate-y-1/2 text-[20px] text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+            <span className="material-symbols-outlined absolute top-1/2 left-4 -translate-y-1/2 text-[20px] text-slate-400 group-focus-within:text-primary-container transition-colors">
               lock
             </span>
             <input
@@ -129,11 +129,11 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
               required
               minLength={8}
               placeholder="Min. 8 characters"
-              className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 py-3.5 pr-12 pl-12 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-800"
+              className="w-full rounded-xl border-2 border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 py-3.5 pr-12 pl-12 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-primary-container focus:bg-white dark:focus:bg-slate-800"
             />
             <button
               type="button"
-              className="absolute top-1/2 right-3 -translate-y-1/2 p-2 text-slate-400 hover:text-indigo-500 transition-colors"
+              className="absolute top-1/2 right-3 -translate-y-1/2 p-2 text-slate-400 hover:text-primary-container transition-colors"
               onClick={() => setShowPassword((v) => !v)}
             >
               <span className="material-symbols-outlined text-[20px]">
@@ -151,14 +151,14 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
               type="checkbox"
               checked={termsAccepted}
               onChange={(e) => setTermsAccepted(e.target.checked)}
-              className="h-4 w-4 rounded border-2 border-slate-200 dark:border-slate-700 text-indigo-600 focus:ring-indigo-500 transition-all cursor-pointer"
+              className="h-4 w-4 rounded border-2 border-slate-200 dark:border-slate-700 text-primary focus:ring-primary-container transition-all cursor-pointer"
             />
           </div>
           <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-tight" htmlFor={`su-terms-${basePath}`}>
             I agree to the{' '}
-            <a className="text-indigo-500 hover:underline" href="#">Terms of Service</a>
+            <a className="text-primary-container hover:underline" href="#">Terms of Service</a>
             {' '}and{' '}
-            <a className="text-indigo-500 hover:underline" href="#">Privacy Policy</a>.
+            <a className="text-primary-container hover:underline" href="#">Privacy Policy</a>.
           </label>
         </div>
 
@@ -166,7 +166,7 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
         <button
           type="submit"
           disabled={!termsAccepted}
-          className="w-full rounded-xl bg-indigo-600 py-4 text-sm font-black text-white shadow-xl shadow-indigo-100 dark:shadow-none transition-all hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+          className="w-full rounded-xl bg-primary py-4 text-sm font-black text-white shadow-xl shadow-primary/15 dark:shadow-none transition-all hover:bg-primary-hover active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed mt-2"
         >
           CREATE MY ACCOUNT
         </button>
@@ -178,7 +178,7 @@ export function SignUpForm({ basePath }: SignUpFormProps) {
           Already have an account? 
           <button 
             onClick={() => navigate(basePath === '/m' ? '/m/auth' : '/desktop/auth')} 
-            className="ml-1 text-indigo-500 hover:text-indigo-600 hover:underline transition-colors"
+            className="ml-1 text-primary-container hover:text-primary hover:underline transition-colors"
           >
             Sign In
           </button>

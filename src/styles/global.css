@@ -3,45 +3,70 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* GlobalWork marketing / app tokens (from Stitch test.html) */
-  --color-background: #f7f9fb;
-  --color-on-background: #191c1e;
-  --color-on-primary: #ffffff;
-  --color-primary: #15157d;
-  --color-primary-container: #2e3192;
-  --color-on-primary-container: #9da1ff;
-  --color-secondary: #515f74;
-  --color-primary-fixed-dim: #c0c1ff;
-  --color-tertiary-fixed-dim: #ffb692;
-  --color-on-surface: #191c1e;
-  --color-on-surface-variant: #464652;
-  --color-surface: #f7f9fb;
-  --color-surface-bright: #f7f9fb;
+  /* Nordic Frost — light tokens */
+  --color-background: #f8f9ff;
+  --color-on-background: #0d1c2d;
+  --color-surface: #f8f9ff;
+  --color-surface-dim: #ccdbf2;
+  --color-surface-bright: #f8f9ff;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-variant: #e0e3e5;
-  --color-surface-container-low: #f2f4f6;
-  --color-surface-container-high: #e6e8ea;
-  --color-outline: #777683;
-  --color-outline-variant: #c7c5d4;
-  --color-primary-fixed: #e1e0ff;
-  --color-secondary-container: #d5e3fc;
-  --color-tertiary-fixed: #ffdbcb;
-  --color-on-tertiary-fixed-variant: #773207;
-  --max-width-container-max: 1280px;
+  --color-surface-container-low: #eef4ff;
+  --color-surface-container: #e5efff;
+  --color-surface-container-high: #dbe9ff;
+  --color-surface-container-highest: #d4e4fa;
+  --color-surface-variant: #d4e4fa;
+  --color-on-surface: #0d1c2d;
+  --color-on-surface-variant: #3e484f;
+  --color-inverse-surface: #233143;
+  --color-inverse-on-surface: #e9f1ff;
+  --color-outline: #6e7980;
+  --color-outline-variant: #bdc8d1;
+  --color-surface-tint: #00668a;
+  --color-primary: #00668a;
+  --color-primary-hover: #00506e;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #38bdf8;
+  --color-on-primary-container: #004965;
+  --color-inverse-primary: #7bd0ff;
+  --color-secondary: #5c5f61;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #e0e3e5;
+  --color-on-secondary-container: #626567;
+  --color-tertiary: #565e74;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #a9b1ca;
+  --color-on-tertiary-container: #3c4459;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-primary-fixed: #c4e7ff;
+  --color-primary-fixed-dim: #7bd0ff;
+  --color-on-primary-fixed: #001e2c;
+  --color-on-primary-fixed-variant: #004c69;
+  --color-secondary-fixed: #e0e3e5;
+  --color-secondary-fixed-dim: #c4c7c9;
+  --color-on-secondary-fixed: #191c1e;
+  --color-on-secondary-fixed-variant: #444749;
+  --color-tertiary-fixed: #dae2fd;
+  --color-tertiary-fixed-dim: #bec6e0;
+  --color-on-tertiary-fixed: #131b2e;
+  --color-on-tertiary-fixed-variant: #3f465c;
+  --max-width-container-max: 1200px;
 
-  /* Dark Mode Colors */
-  --color-dark-background: #0a0a0c;
-  --color-dark-surface: #121214;
-  --color-dark-surface-container-lowest: #1a1a1e;
-  --color-dark-surface-container-low: #1f1f23;
-  --color-dark-surface-container-high: #2a2a2e;
-  --color-dark-on-surface: #ededed;
-  --color-dark-on-surface-variant: #9e9ea8;
-  --color-dark-outline: #3a3a40;
-  --color-dark-outline-variant: #2a2a30;
-  --color-dark-primary-fixed-dim: #2e3192;
-  --color-dark-secondary-container: #1e2a3a;
-  --color-dark-tertiary-fixed-dim: #8b4513;
+  /* Nordic Frost — dark companion (cool slate; not in source palette) */
+  --color-dark-background: #0b1219;
+  --color-dark-surface: #111a24;
+  --color-dark-surface-container-lowest: #172230;
+  --color-dark-surface-container-low: #1c2a3a;
+  --color-dark-surface-container-high: #2a3d50;
+  --color-dark-on-surface: #e9f1ff;
+  --color-dark-on-surface-variant: #a8b4c4;
+  --color-dark-outline: #5c6a78;
+  --color-dark-outline-variant: #3d4b5c;
+  --color-dark-primary-fixed-dim: #7bd0ff;
+  --color-dark-secondary-container: #2a3544;
+  --color-dark-tertiary-fixed-dim: #8e96ad;
 
   /* Font Settings */
   --font-display: Inter, system-ui, sans-serif;
@@ -126,10 +151,10 @@
 
   @keyframes glow-pulse {
     0%, 100% {
-      box-shadow: 0 0 5px rgba(46, 49, 146, 0.2);
+      box-shadow: 0 0 5px rgba(0, 102, 138, 0.2);
     }
     50% {
-      box-shadow: 0 0 20px rgba(46, 49, 146, 0.4);
+      box-shadow: 0 0 20px rgba(0, 102, 138, 0.4);
     }
   }
 }
@@ -137,26 +162,26 @@
 @layer base {
   /* Light mode (default) */
   :root {
-    --bg-primary: #f7f9fb;
+    --bg-primary: #f8f9ff;
     --bg-secondary: #ffffff;
-    --text-primary: #191c1e;
-    --text-secondary: #464652;
-    --border-color: #e2e8f0;
+    --text-primary: #0d1c2d;
+    --text-secondary: #3e484f;
+    --border-color: #bdc8d1;
     --card-bg: #ffffff;
-    --card-border: #e2e8f0;
-    --hover-bg: #f1f5f9;
+    --card-border: #bdc8d1;
+    --hover-bg: #eef4ff;
   }
 
   /* Dark mode */
   .dark {
-    --bg-primary: #0a0a0c;
-    --bg-secondary: #121214;
-    --text-primary: #ededed;
-    --text-secondary: #9e9ea8;
-    --border-color: #2a2a30;
-    --card-bg: #1a1a1e;
-    --card-border: #2a2a30;
-    --hover-bg: #1f1f23;
+    --bg-primary: #0b1219;
+    --bg-secondary: #111a24;
+    --text-primary: #e9f1ff;
+    --text-secondary: #a8b4c4;
+    --border-color: #3d4b5c;
+    --card-bg: #172230;
+    --card-border: #3d4b5c;
+    --hover-bg: #1c2a3a;
   }
 
   html {
@@ -193,12 +218,12 @@
   .glass-card {
     background: rgba(255, 255, 255, 0.7);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(226, 232, 240, 0.8);
+    border: 1px solid rgba(189, 200, 209, 0.85);
   }
 
   .dark .glass-card {
-    background: rgba(18, 18, 20, 0.7);
-    border: 1px solid rgba(42, 42, 48, 0.8);
+    background: rgba(17, 26, 36, 0.72);
+    border: 1px solid rgba(61, 75, 92, 0.85);
   }
 
   .step-connector::after {
@@ -208,23 +233,23 @@
     left: 50%;
     width: 100%;
     height: 2px;
-    background: #e2e8f0;
+    background: #bdc8d1;
     z-index: -1;
   }
 
   .dark .step-connector::after {
-    background: #2a2a30;
+    background: #3d4b5c;
   }
 
   .auth-page-bg {
-    background-color: #f7f9fb;
-    background-image: radial-gradient(circle at 2px 2px, #e2e8f0 1px, transparent 0);
+    background-color: #f8f9ff;
+    background-image: radial-gradient(circle at 2px 2px, #dbe9ff 1px, transparent 0);
     background-size: 40px 40px;
   }
 
   .dark .auth-page-bg {
-    background-color: #0a0a0c;
-    background-image: radial-gradient(circle at 2px 2px, #2a2a30 1px, transparent 0);
+    background-color: #0b1219;
+    background-image: radial-gradient(circle at 2px 2px, #3d4b5c 1px, transparent 0);
   }
 
   .auth-card {
@@ -312,18 +337,18 @@
 @layer utilities {
   /* Custom utilities for dark mode */
   .dark\:bg-dark-surface {
-    background-color: var(--dark-surface);
+    background-color: var(--color-dark-surface);
   }
   
   .dark\:bg-dark-surface-container-low {
-    background-color: var(--dark-surface-container-low);
+    background-color: var(--color-dark-surface-container-low);
   }
   
   .dark\:text-dark-on-surface {
-    color: var(--dark-on-surface);
+    color: var(--color-dark-on-surface);
   }
   
   .dark\:border-dark-outline {
-    border-color: var(--dark-outline);
+    border-color: var(--color-dark-outline);
   }
 }

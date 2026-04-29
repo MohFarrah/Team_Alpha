@@ -1,17 +1,12 @@
-import { useNavigate } from 'react-router-dom'
+﻿import { useNavigate } from 'react-router-dom'
 import { Button, Card, StatusBadge } from '../../components/ui/UIAtoms'
-
-// --- تعريف الأنواع (Interfaces) ---
-interface WorkerDashboardProps {
-  isDarkMode?: boolean;
-}
 
 // --- المكونات الفرعية (Sub-Components) ---
 function ContractItem({ title, client, rate, type }: { title: string; client: string; rate: string; type: string }) {
   return (
     <div className="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 transition-all">
       <div className="flex items-center gap-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-[#2E3192] dark:text-indigo-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-fixed dark:bg-on-primary-fixed/30 text-primary dark:text-primary-fixed-dim">
           <i className="material-icons">description</i>
         </div>
         <div>
@@ -21,7 +16,7 @@ function ContractItem({ title, client, rate, type }: { title: string; client: st
       </div>
       <div className="text-right">
         <p className="font-bold text-slate-900 dark:text-white">{rate}</p>
-        <span className="rounded bg-indigo-100 dark:bg-indigo-900/50 px-2 py-0.5 text-[10px] font-black text-[#2E3192] dark:text-indigo-300 uppercase tracking-tighter">
+        <span className="rounded bg-primary-fixed dark:bg-on-primary-fixed/50 px-2 py-0.5 text-[10px] font-black text-primary dark:text-primary-fixed-dim uppercase tracking-tighter">
           {type}
         </span>
       </div>
@@ -46,7 +41,7 @@ function MilestoneItem({ date, title, status, amount }: { date: string; title: s
 }
 
 // --- المكون الرئيسي (المحتوى الداخلي فقط) ---
-export function WorkerDashboard({ isDarkMode }: WorkerDashboardProps) {
+export function WorkerDashboard() {
   const navigate = useNavigate()
 
   return (
@@ -62,7 +57,7 @@ export function WorkerDashboard({ isDarkMode }: WorkerDashboardProps) {
         </div>
         <div className="text-right">
           <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Next Payout</p>
-          <p className="text-2xl font-black text-[#2E3192] dark:text-indigo-400">In 4 days</p>
+          <p className="text-2xl font-black text-primary dark:text-primary-fixed-dim">In 4 days</p>
         </div>
       </header>
 
@@ -82,7 +77,7 @@ export function WorkerDashboard({ isDarkMode }: WorkerDashboardProps) {
             <div className="mt-8 flex gap-2">
               <Button
                 type="button"
-                className="flex-1 bg-[#2E3192] dark:bg-indigo-600 hover:bg-indigo-800 dark:hover:bg-indigo-500 transition-all py-6 font-black text-white"
+                className="flex-1 bg-primary dark:bg-primary hover:bg-primary-hover dark:hover:bg-primary-container transition-all py-6 font-black text-white"
                 onClick={() => navigate('/desktop/withdraw')}
               >
                 <i className="material-icons mr-2">payments</i>
@@ -101,7 +96,7 @@ export function WorkerDashboard({ isDarkMode }: WorkerDashboardProps) {
               {[40, 70, 60, 85, 75, 100].map((h, i) => (
                 <div
                   key={i}
-                  className="flex-1 rounded-t-lg bg-indigo-50 dark:bg-slate-800/50 transition-all duration-500 hover:bg-[#2E3192] dark:hover:bg-indigo-500 group relative"
+                  className="flex-1 rounded-t-lg bg-primary-fixed dark:bg-slate-800/50 transition-all duration-500 hover:bg-primary dark:hover:bg-primary-container group relative"
                   style={{ height: `${h}%` }}
                 >
                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-transform bg-slate-900 text-white text-[10px] py-1 px-2 rounded font-bold shadow-xl whitespace-nowrap">

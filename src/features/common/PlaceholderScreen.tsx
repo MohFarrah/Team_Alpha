@@ -4,14 +4,13 @@ import { Card } from '../../components/ui/UIAtoms'
 
 type Device = 'desktop' | 'mobile'
 
-// تعريف الخصائص لتشمل حالة الدارك مود
 interface PlaceholderScreenProps {
   title: string
   description?: string
   device: Device
   role: NavRole
-  isDarkMode: boolean      // تم الإضافة
-  toggleDarkMode: () => void // تم الإضافة
+  isDarkMode: boolean
+  toggleDarkMode: () => void
 }
 
 export function PlaceholderScreen({
@@ -19,25 +18,18 @@ export function PlaceholderScreen({
   description,
   device,
   role,
-  isDarkMode,      // استلام القيمة
-  toggleDarkMode,   // استلام الدالة
+  isDarkMode,
+  toggleDarkMode,
 }: PlaceholderScreenProps) {
   return (
-    // تمرير القيم للـ AppLayout لحل مشكلة الـ TypeScript
-    <AppLayout 
-      device={device} 
-      role={role} 
-      isDarkMode={isDarkMode} 
-      toggleDarkMode={toggleDarkMode}
-    >
+    <AppLayout device={device} role={role} isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode}>
       <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
         <Card title={title}>
           <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
             {description ??
               'This route is wired in the app shell. Extend it with full content when the design is ready.'}
           </p>
-          
-          {/* عنصر جمالي يتفاعل مع الدارك مود */}
+
           <div className="mt-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 transition-colors">
             <span className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
               Development Note

@@ -16,7 +16,7 @@ export function DesktopTransactionHistoryPage() {
 export function DesktopWorkerTransactionHistoryPage() {
   return (
     <div className="w-full animate-in fade-in duration-500">
-      <TransactionHistoryView />
+      <TransactionHistoryView backTo="/desktop/dashboard/worker" backLabel="Back to dashboard" />
     </div>
   )
 }
