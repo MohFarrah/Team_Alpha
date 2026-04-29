@@ -54,8 +54,8 @@ export default function App() {
           <Route
             path="/profile"
             element={
-              <AppLayout {...themeProps} device="desktop" role="worker">
-                <ProfilePage />
+              <AppLayout device="desktop" role="worker">
+                <ProfilePage {...themeProps} />
               </AppLayout>
             }
           />
@@ -66,7 +66,7 @@ export default function App() {
           <Route
             path="/desktop/dashboard/employer"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
+              <AppLayout device="desktop" role="employer">
                 <DesktopEmployerDashboardPage />
               </AppLayout>
             }
@@ -74,7 +74,7 @@ export default function App() {
           <Route
             path="/desktop/contracts/create"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
+              <AppLayout device="desktop" role="employer">
                 <DesktopCreateContractPage />
               </AppLayout>
             }
@@ -82,7 +82,7 @@ export default function App() {
           <Route
             path="/desktop/contracts"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
+              <AppLayout device="desktop" role="employer">
                 <DesktopEmployerContractsPage />
               </AppLayout>
             }
@@ -90,7 +90,7 @@ export default function App() {
           <Route
             path="/desktop/history"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
+              <AppLayout device="desktop" role="employer">
                 <DesktopTransactionHistoryPage />
               </AppLayout>
             }
@@ -98,7 +98,7 @@ export default function App() {
           <Route
             path="/desktop/payments/escrow"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
+              <AppLayout device="desktop" role="employer">
                 <DesktopEscrowPaymentsPage />
               </AppLayout>
             }
@@ -106,7 +106,7 @@ export default function App() {
           <Route
             path="/desktop/payments"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
+              <AppLayout device="desktop" role="employer">
                 <DesktopEmployerPaymentsPage />
               </AppLayout>
             }
@@ -114,15 +114,15 @@ export default function App() {
           <Route
             path="/desktop/profile"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
-                <ProfilePage  />
+              <AppLayout device="desktop" role="employer">
+                <ProfilePage {...themeProps} />
               </AppLayout>
             }
           />
           <Route
             path="/desktop/workers"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
+              <AppLayout device="desktop" role="employer">
                 <DesktopEmployerWorkersPage />
               </AppLayout>
             }
@@ -130,7 +130,7 @@ export default function App() {
           <Route
             path="/desktop/workers/:id"
             element={
-              <AppLayout {...themeProps} device="desktop" role="employer">
+              <AppLayout device="desktop" role="employer">
                 <DesktopEmployerWorkerDetailPage />
               </AppLayout>
             }
@@ -139,7 +139,7 @@ export default function App() {
           <Route
             path="/desktop/dashboard/worker"
             element={
-              <AppLayout {...themeProps} device="desktop" role="worker">
+              <AppLayout device="desktop" role="worker">
                 <DesktopWorkerDashboardPage />
               </AppLayout>
             }
@@ -147,7 +147,7 @@ export default function App() {
           <Route
             path="/desktop/worker/history"
             element={
-              <AppLayout {...themeProps} device="desktop" role="worker">
+              <AppLayout device="desktop" role="worker">
                 <DesktopWorkerTransactionHistoryPage />
               </AppLayout>
             }
@@ -155,7 +155,7 @@ export default function App() {
           <Route
             path="/desktop/worker/payments/escrow"
             element={
-              <AppLayout {...themeProps} device="desktop" role="worker">
+              <AppLayout device="desktop" role="worker">
                 <DesktopWorkerEscrowPaymentsPage />
               </AppLayout>
             }
@@ -163,17 +163,17 @@ export default function App() {
           <Route
             path="/desktop/withdraw"
             element={
-              <AppLayout {...themeProps} device="desktop" role="worker">
+              <AppLayout device="desktop" role="worker">
                 <DesktopWithdrawFundsPage />
               </AppLayout>
             }
           />
 
-          <Route path="/desktop/contracts/:id" element={<DesktopContractDetailsPage {...themeProps} />} />
+          <Route path="/desktop/contracts/:id" element={<DesktopContractDetailsPage />} />
 
           <Route path="/m/auth" element={<MobileAuthenticationPage {...themeProps} />} />
           <Route path="/m/register" element={<MobileRegisterPage {...themeProps} />} />
-          <Route path="/m/contracts/:id" element={<MobileContractDetailsPage {...themeProps} />} />
+          <Route path="/m/contracts/:id" element={<MobileContractDetailsPage />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

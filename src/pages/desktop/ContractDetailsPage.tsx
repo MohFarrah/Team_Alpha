@@ -1,20 +1,13 @@
 import { PlaceholderScreen } from '../../features/common/PlaceholderScreen'
 
-interface ContractDetailsPageProps {
-  isDarkMode: boolean
-  toggleDarkMode: () => void
-}
-
-export function DesktopContractDetailsPage({ isDarkMode, toggleDarkMode }: ContractDetailsPageProps) {
+export function DesktopContractDetailsPage() {
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 transition-colors duration-500">
+    <div className="min-h-screen bg-white transition-colors duration-500 dark:bg-slate-950">
       <PlaceholderScreen
         device="desktop"
         role="employer"
         title="Contract details"
         description="Open a contract to view milestones, escrow balance, and compliance notes."
-        isDarkMode={isDarkMode}
-        toggleDarkMode={toggleDarkMode}
       />
     </div>
   )

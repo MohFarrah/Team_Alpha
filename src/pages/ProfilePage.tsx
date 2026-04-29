@@ -1,13 +1,13 @@
-﻿import { useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 
 import { GlobalTopNavThemeToggle } from "../components/navigation/GlobalTopNav";
 
 // --- Types ---
 
-interface ProfilePageProps {
+export type ProfilePageProps = {
   isDarkMode: boolean;
   toggleDarkMode: () => void;
-}
+};
 
 type CurrencyCode = "USD" | "EGP" | "ILS";
 
@@ -136,44 +136,191 @@ function MarketLiveStrip({ displayCurrency }: { displayCurrency: CurrencyCode })
   );
 }
 
-function ProfileIdentityCard() {
+function ProfileSettingsMenu({
+  isDarkMode,
+  toggleDarkMode,
+  displayCurrency,
+  setDisplayCurrency,
+}: {
+  isDarkMode: boolean;
+  toggleDarkMode: () => void;
+  displayCurrency: CurrencyCode;
+  setDisplayCurrency: (c: CurrencyCode) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+
   return (
-    <ContentCard className="flex flex-col md:flex-row items-center md:items-start gap-4 sm:gap-8 text-center md:text-left">
-      <div className="relative">
-        <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold shadow-xl ring-4 ring-white dark:ring-slate-800">
-          YN
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Profile settings"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 hover:text-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-primary-fixed-dim"
+      >
+        <span className="material-icons text-[22px] leading-none">settings</span>
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 z-50 mt-2 w-[min(calc(100vw-2rem),18rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+        >
+          <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Appearance</p>
+          <div className="flex items-center justify-between gap-3 pb-4">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Theme</span>
+            <GlobalTopNavThemeToggle isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} showTooltip={false} variant="default" />
+          </div>
+          <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
+            <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Display</p>
+            <label htmlFor="profile-display-currency" className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+              Preferred display currency
+            </label>
+            <select
+              id="profile-display-currency"
+              value={displayCurrency}
+              onChange={(e) => setDisplayCurrency(e.target.value as CurrencyCode)}
+              className="mt-1.5 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-colors hover:border-primary dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            >
+              {CURRENCY_OPTIONS.map((o) => (
+                <option key={o.code} value={o.code}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-2 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
+              Balances and summaries convert using this choice.
+            </p>
+          </div>
         </div>
-        <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-0.5 sm:p-1 ring-2 ring-white dark:ring-slate-800">
-          <i className="material-icons text-white text-[8px] sm:text-xs">verified</i>
+      ) : null}
+    </div>
+  );
+}
+
+function ProfileIdentityCard({
+  isDarkMode,
+  toggleDarkMode,
+  displayCurrency,
+  setDisplayCurrency,
+}: ProfilePageProps & {
+  displayCurrency: CurrencyCode;
+  setDisplayCurrency: (c: CurrencyCode) => void;
+}) {
+  const scrollToFinancial = () => {
+    document.getElementById("profile-financial")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const actions = (
+    <>
+      <button
+        type="button"
+        onClick={scrollToFinancial}
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:border-primary hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-primary/60 dark:hover:bg-slate-700 md:min-h-0 md:justify-start md:py-2"
+      >
+        <span className="material-icons text-lg leading-none text-primary dark:text-primary-fixed-dim">edit</span>
+        Edit profile
+      </button>
+      <ProfileSettingsMenu
+        isDarkMode={isDarkMode}
+        toggleDarkMode={toggleDarkMode}
+        displayCurrency={displayCurrency}
+        setDisplayCurrency={setDisplayCurrency}
+      />
+    </>
+  );
+
+  return (
+    <ContentCard className="!overflow-visible">
+      {/* Mobile: airy stacked layout */}
+      <div className="flex flex-col gap-6 md:hidden">
+        <div className="flex flex-col items-center gap-5">
+          <div className="relative shrink-0">
+            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-3xl font-bold text-white shadow-xl ring-4 ring-white dark:ring-slate-800">
+              YN
+            </div>
+            <div className="absolute -bottom-1 -right-1 rounded-full bg-green-500 p-1 ring-2 ring-white dark:ring-slate-800">
+              <i className="material-icons text-[10px] text-white">verified</i>
+            </div>
+          </div>
+          <div className="w-full min-w-0 space-y-3 text-center">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Yafa Naji</h1>
+              <StatusPill status="Verified" />
+            </div>
+            <p className="text-base font-medium leading-snug text-slate-600 dark:text-slate-400">
+              Full-Stack Engineer & Co-Founder
+            </p>
+            <div className="mx-auto w-full max-w-md space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <div className="flex items-start justify-center gap-3 text-left">
+                <i className="material-icons mt-0.5 shrink-0 text-lg text-slate-400">location_on</i>
+                <span className="text-sm leading-snug text-slate-600 dark:text-slate-400">Ramallah, Palestine</span>
+              </div>
+              <div className="flex items-start justify-center gap-3 text-left">
+                <i className="material-icons mt-0.5 shrink-0 text-lg text-slate-400">schedule</i>
+                <span className="text-sm leading-snug text-slate-600 dark:text-slate-400">UTC+3 (EEST)</span>
+              </div>
+              <div className="flex items-start justify-center gap-3 text-left">
+                <i className="material-icons mt-0.5 shrink-0 text-lg text-slate-400">email</i>
+                <span className="break-all text-sm leading-snug text-slate-600 dark:text-slate-400">yafa@globalwork.io</span>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <div className="grid w-full grid-cols-[1fr_auto] items-center gap-3">{actions}</div>
       </div>
-      <div className="flex-1">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-2">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">Yafa Naji</h1>
-          <StatusPill status="Verified" />
+
+      {/* md+: compact horizontal layout */}
+      <div className="hidden md:flex md:flex-row md:items-start md:justify-between md:gap-8">
+        <div className="flex min-w-0 flex-1 items-start gap-6">
+          <div className="relative shrink-0">
+            <div className="flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-3xl font-bold text-white shadow-xl ring-4 ring-white dark:ring-slate-800">
+              YN
+            </div>
+            <div className="absolute -bottom-1 -right-1 rounded-full bg-green-500 p-1 ring-2 ring-white dark:ring-slate-800">
+              <i className="material-icons text-xs text-white">verified</i>
+            </div>
+          </div>
+          <div className="min-w-0 flex-1 text-left">
+            <div className="mb-2 flex flex-row flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Yafa Naji</h1>
+              <StatusPill status="Verified" />
+            </div>
+            <p className="text-xl font-medium text-slate-600 dark:text-slate-400">Full-Stack Engineer & Co-Founder</p>
+            <div className="mt-6 flex flex-row flex-wrap gap-x-8 gap-y-2 text-base text-slate-500">
+              <span className="flex items-center gap-2">
+                <i className="material-icons shrink-0 text-sm">location_on</i>
+                <span>Ramallah, Palestine</span>
+              </span>
+              <span className="flex items-center gap-2">
+                <i className="material-icons shrink-0 text-sm">schedule</i>
+                <span>UTC+3 (EEST)</span>
+              </span>
+              <span className="flex min-w-0 items-center gap-2">
+                <i className="material-icons shrink-0 text-sm">email</i>
+                <span className="truncate">yafa@globalwork.io</span>
+              </span>
+            </div>
+          </div>
         </div>
-        <p className="text-sm sm:text-base md:text-xl text-slate-600 dark:text-slate-400 font-medium">Full-Stack Engineer & Co-Founder</p>
-        <div className="flex flex-wrap justify-center md:justify-start gap-3 sm:gap-6 mt-4 sm:mt-6 text-xs sm:text-base text-slate-500">
-          <span className="flex items-center gap-1 sm:gap-2">
-            <i className="material-icons text-xs sm:text-sm">location_on</i>
-            <span className="text-[10px] sm:text-sm">Ramallah, Palestine</span>
-          </span>
-          <span className="flex items-center gap-1 sm:gap-2">
-            <i className="material-icons text-xs sm:text-sm">schedule</i>
-            <span className="text-[10px] sm:text-sm">UTC+3 (EEST)</span>
-          </span>
-          <span className="flex items-center gap-1 sm:gap-2">
-            <i className="material-icons text-xs sm:text-sm">email</i>
-            <span className="text-[10px] sm:text-sm">yafa@globalwork.io</span>
-          </span>
-        </div>
+        <div className="flex shrink-0 flex-row items-start gap-2">{actions}</div>
       </div>
     </ContentCard>
   );
 }
 
 function FreelancerFinancialSection() {
-  const [isLoading, setIsLoading] = useState(false);
+  const isLoading = false;
 
   if (isLoading) {
     return (
@@ -189,7 +336,7 @@ function FreelancerFinancialSection() {
   }
 
   return (
-    <>
+    <div id="profile-financial">
       <SectionTitle className="mt-6 sm:mt-8">Financial Overview</SectionTitle>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 mb-6 sm:mb-8">
         <MetricCard
@@ -248,17 +395,11 @@ function FreelancerFinancialSection() {
           </div>
         </div>
       </ContentCard>
-    </>
+    </div>
   );
 }
 
-function PaymentMethodsSection({
-  displayCurrency,
-  setDisplayCurrency,
-}: {
-  displayCurrency: CurrencyCode;
-  setDisplayCurrency: (c: CurrencyCode) => void;
-}) {
+function PaymentMethodsSection() {
   const [methods, setMethods] = useState<PaymentMethodRow[]>([
     { id: "1", bankName: "Bank of Palestine", lastFour: "8821", accountLabel: "Savings", settlementCurrency: "ILS" },
     { id: "2", bankName: "Wise", lastFour: "4452", accountLabel: "Multi-currency", settlementCurrency: "USD" },
@@ -331,28 +472,11 @@ function PaymentMethodsSection({
     <div className="mb-8 sm:mb-12">
       <SectionTitle>Payment methods</SectionTitle>
       <ContentCard>
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between mb-6 md:mb-8 pb-4 md:pb-6 border-b border-slate-100 dark:border-slate-800">
-          <div>
-            <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900 dark:text-white">Wallets & payout destinations</h3>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Add bank accounts or cards. Choose which currency funds settle into for each method.
-            </p>
-          </div>
-          <div className="shrink-0 w-full md:w-auto md:min-w-[220px]">
-            <label className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Preferred display currency</label>
-            <select
-              value={displayCurrency}
-              onChange={(e) => setDisplayCurrency(e.target.value as CurrencyCode)}
-              className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm sm:text-base font-bold px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl outline-none cursor-pointer hover:border-primary transition-colors"
-            >
-              {CURRENCY_OPTIONS.map((o) => (
-                <option key={o.code} value={o.code}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            <p className="mt-2 text-[10px] sm:text-xs text-slate-500">Balances and summaries convert using this choice.</p>
-          </div>
+        <div className="mb-6 md:mb-8 pb-4 md:pb-6 border-b border-slate-100 dark:border-slate-800">
+          <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900 dark:text-white">Wallets & payout destinations</h3>
+          <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Add bank accounts or cards. Choose which currency funds settle into for each method.
+          </p>
         </div>
 
         <div className="space-y-2 sm:space-y-3">
@@ -487,7 +611,7 @@ function PaymentMethodsSection({
   );
 }
 
-export default function ProfilePage() {
+export default function ProfilePage({ isDarkMode, toggleDarkMode }: ProfilePageProps) {
   const [displayCurrency, setDisplayCurrency] = useState<CurrencyCode>("USD");
 
   return (
@@ -495,12 +619,17 @@ export default function ProfilePage() {
       <div className="px-3 sm:px-6 pb-20 sm:pb-16 md:px-8">
         <main className="pb-8 sm:pb-12">
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <ProfileIdentityCard />
+            <ProfileIdentityCard
+              isDarkMode={isDarkMode}
+              toggleDarkMode={toggleDarkMode}
+              displayCurrency={displayCurrency}
+              setDisplayCurrency={setDisplayCurrency}
+            />
             <MarketLiveStrip displayCurrency={displayCurrency} />
             <FreelancerFinancialSection />
           </div>
 
-          <PaymentMethodsSection displayCurrency={displayCurrency} setDisplayCurrency={setDisplayCurrency} />
+          <PaymentMethodsSection />
         </main>
       </div>
     </div>

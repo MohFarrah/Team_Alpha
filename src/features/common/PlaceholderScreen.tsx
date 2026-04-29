@@ -9,8 +9,6 @@ interface PlaceholderScreenProps {
   description?: string
   device: Device
   role: NavRole
-  isDarkMode: boolean
-  toggleDarkMode: () => void
 }
 
 export function PlaceholderScreen({
@@ -18,11 +16,9 @@ export function PlaceholderScreen({
   description,
   device,
   role,
-  isDarkMode,
-  toggleDarkMode,
 }: PlaceholderScreenProps) {
   return (
-    <AppLayout device={device} role={role} isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode}>
+    <AppLayout device={device} role={role}>
       <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
         <Card title={title}>
           <p className="text-slate-600 dark:text-slate-400 font-medium leading-relaxed">

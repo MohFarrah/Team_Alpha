@@ -1,6 +1,6 @@
 ﻿import { Link, useLocation } from 'react-router-dom'
-import { useState } from 'react'
-import { GLOBAL_WORK_WORDMARK_CLASS, GlobalTopNavThemeToggle } from './GlobalTopNav'
+
+import { GLOBAL_WORK_WORDMARK_CLASS } from './GlobalTopNav'
 
 export type NavRole = 'employer' | 'worker'
 
@@ -34,58 +34,42 @@ const workerItems: NavItem[] = [
   { to: '/profile', label: 'Profile', icon: 'person' },
 ]
 
-// Mobile Bottom Navigation مع زر الثيم مدمج
-function MobileBottomNav({ role, isDarkMode, toggleDarkMode }: { role: NavRole; isDarkMode: boolean; toggleDarkMode: () => void }) {
+// Mobile Bottom Navigation
+function MobileBottomNav({ role }: { role: NavRole }) {
   const location = useLocation()
   const items = role === 'employer' ? employerItems : workerItems
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden">
-      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 shadow-lg">
-        {/* صف أيقونة الثيم - منفصل ومدمج بشكل جميل */}
-        <div className="flex justify-center py-2 border-b border-slate-100 dark:border-slate-800">
-          <div className="relative">
-            {/* خطوط جانبية */}
-            <div className="absolute left-0 top-1/2 w-12 h-px bg-gradient-to-r from-transparent to-slate-200 dark:to-slate-700" />
-            <div className="absolute right-0 top-1/2 w-12 h-px bg-gradient-to-l from-transparent to-slate-200 dark:to-slate-700" />
-            
-            {/* زر الثيم */}
-            <div className="relative bg-white dark:bg-slate-900 rounded-full shadow-md">
-              <GlobalTopNavThemeToggle 
-                isDarkMode={isDarkMode} 
-                toggleDarkMode={toggleDarkMode} 
-                showTooltip={false}
-                variant="mobile-header"
-              />
-            </div>
-          </div>
-        </div>
-        
-        {/* أزرار التنقل */}
-        <div className="flex justify-around items-center py-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))] px-2">
+      <div className="border-t border-slate-200 bg-white/95 shadow-lg backdrop-blur-lg dark:border-slate-800 dark:bg-slate-900/95">
+        <div className="flex items-center justify-around px-2 py-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0.75rem))]">
           {items.map((item) => {
             const active =
-              role === 'employer' 
-                ? isEmployerNavActive(location.pathname, item.to) 
+              role === 'employer'
+                ? isEmployerNavActive(location.pathname, item.to)
                 : location.pathname === item.to
             return (
               <Link
                 key={item.to}
                 to={item.to}
                 className={`flex flex-col items-center gap-0.5 transition-all duration-200 active:scale-95 ${
-                  active 
-                    ? 'text-blue-600 dark:text-blue-400' 
+                  active
+                    ? 'text-blue-600 dark:text-blue-400'
                     : 'text-slate-500 dark:text-slate-500'
                 }`}
               >
-                <i className={`material-icons text-xl transition-all duration-200 ${
-                  active ? 'scale-110' : 'scale-100'
-                }`}>
+                <i
+                  className={`material-icons text-xl transition-all duration-200 ${
+                    active ? 'scale-110' : 'scale-100'
+                  }`}
+                >
                   {item.icon}
                 </i>
-                <span className={`text-[9px] font-medium ${
-                  active ? 'opacity-100 font-semibold' : 'opacity-70'
-                }`}>
+                <span
+                  className={`text-[9px] font-medium ${
+                    active ? 'font-semibold opacity-100' : 'opacity-70'
+                  }`}
+                >
                   {item.label}
                 </span>
               </Link>
@@ -97,51 +81,26 @@ function MobileBottomNav({ role, isDarkMode, toggleDarkMode }: { role: NavRole; 
   )
 }
 
-export function Sidebar({
-  role,
-  isDarkMode,
-  toggleDarkMode,
-}: {
-  role: NavRole
-  isDarkMode: boolean
-  toggleDarkMode: () => void
-}) {
+export function Sidebar({ role }: { role: NavRole }) {
   const location = useLocation()
   const items = role === 'employer' ? employerItems : workerItems
 
   return (
     <>
-      {/* Mobile Bottom Navigation with Theme Toggle */}
-      <MobileBottomNav 
-        role={role}
-        isDarkMode={isDarkMode}
-        toggleDarkMode={toggleDarkMode}
-      />
+      <MobileBottomNav role={role} />
 
       {/* --- DESKTOP SIDEBAR --- */}
-      <aside className="hidden md:flex sticky top-0 h-screen w-64 flex-col gap-2 border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-4 transition-colors duration-300">
+      <aside className="sticky top-0 hidden h-screen w-64 flex-col gap-2 border-r border-slate-200 bg-slate-50 p-4 transition-colors duration-300 md:flex dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-6 shrink-0 px-2">
-          <div className="flex items-center justify-between">
-            <Link
-              to={role === 'employer' ? '/desktop/dashboard/employer' : '/desktop/dashboard/worker'}
-              className="block flex-1"
-            >
-              <span className={GLOBAL_WORK_WORDMARK_CLASS}>GlobalWork</span>
-              <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Enterprise Finance
-              </p>
-            </Link>
-            
-            {/* Theme Toggle for Desktop */}
-            <div className="animate-in slide-in-from-right-5 duration-500">
-              <GlobalTopNavThemeToggle 
-                isDarkMode={isDarkMode} 
-                toggleDarkMode={toggleDarkMode} 
-                showTooltip={true}
-                variant="floating"
-              />
-            </div>
-          </div>
+          <Link
+            to={role === 'employer' ? '/desktop/dashboard/employer' : '/desktop/dashboard/worker'}
+            className="block"
+          >
+            <span className={GLOBAL_WORK_WORDMARK_CLASS}>GlobalWork</span>
+            <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Enterprise Finance
+            </p>
+          </Link>
         </div>
 
         <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
@@ -191,8 +150,8 @@ export function Sidebar({
         </div>
       </aside>
 
-      {/* Spacer for mobile bottom nav - مسافة مرنة وكبيرة */}
-      <div className="pb-28 md:pb-0" />
+      {/* Spacer for mobile bottom nav */}
+      <div className="pb-20 md:pb-0" />
     </>
   )
 }

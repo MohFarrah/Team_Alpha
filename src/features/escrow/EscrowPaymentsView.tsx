@@ -1,4 +1,4 @@
-﻿import { useState, useMemo, useEffect } from 'react';
+﻿import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 // --- Types ---
@@ -237,9 +237,7 @@ export function PaymentsDashboard({
     .reduce((sum, tx) => sum + tx.amountRaw, 0);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
-      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6 md:py-8">
-        
+    <div className="w-full max-w-6xl">
         {/* Header */}
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -557,7 +555,6 @@ export function PaymentsDashboard({
           transaction={selectedTransaction}
           onClose={() => setSelectedTransaction(null)}
         />
-      </div>
     </div>
   );
 }

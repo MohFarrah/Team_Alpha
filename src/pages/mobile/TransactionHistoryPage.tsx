@@ -1,14 +1,9 @@
 import { AppLayout } from '../../components/layout/AppLayout'
 import { TransactionHistoryView } from '../../features/history/TransactionHistoryView'
 
-interface MobileProps {
-  isDarkMode: boolean
-  toggleDarkMode: () => void
-}
-
-export function MobileTransactionHistoryPage({ isDarkMode, toggleDarkMode }: MobileProps) {
+export function MobileTransactionHistoryPage() {
   return (
-    <AppLayout device="mobile" role="employer" isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode}>
+    <AppLayout device="mobile" role="employer">
       <TransactionHistoryView />
     </AppLayout>
   )
