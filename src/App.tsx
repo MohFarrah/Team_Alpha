@@ -55,7 +55,7 @@ export default function App() {
             path="/profile"
             element={
               <AppLayout {...themeProps} device="desktop" role="worker">
-                <ProfilePage {...themeProps} />
+                <ProfilePage />
               </AppLayout>
             }
           />
@@ -115,7 +115,7 @@ export default function App() {
             path="/desktop/profile"
             element={
               <AppLayout {...themeProps} device="desktop" role="employer">
-                <ProfilePage {...themeProps} />
+                <ProfilePage  />
               </AppLayout>
             }
           />

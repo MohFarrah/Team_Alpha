@@ -352,3 +352,29 @@
     border-color: var(--color-dark-outline);
   }
 }
+
+/* حل مشكلة تغطية الهيدر للمحتوى في الموبايل */
+@media (max-width: 768px) {
+  /* إضافة مسافة علوية لأول عنصر في الصفحة */
+  .page-content > *:first-child,
+  main > *:first-child,
+  .animate-in:first-child {
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* تحسين مظهر الشعار في الموبايل */
+.text-gradient {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .text-gradient {
+  background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

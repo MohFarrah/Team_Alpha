@@ -83,9 +83,7 @@ export function WorkerDashboard() {
                 <i className="material-icons mr-2">payments</i>
                 Withdraw Funds
               </Button>
-              <Button variant="outline" type="button" className="px-4 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">
-                <i className="material-icons">more_horiz</i>
-              </Button>
+            
             </div>
           </Card>
         </div>

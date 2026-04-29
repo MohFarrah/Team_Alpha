@@ -163,30 +163,7 @@ export function EmployerDashboard() {
         </div>
 
         <div className="order-1 space-y-6 lg:order-2">
-          {/* Compliance — card is not clickable; only the button runs the report */}
-          <Card className="border-0 bg-gradient-to-br from-primary to-on-primary-fixed text-white shadow-xl shadow-primary/15 dark:shadow-none md:hover:!shadow-xl">
-            <div className="space-y-5">
-              <div className="flex items-start justify-between">
-                <p className="text-[10px] font-black uppercase tracking-widest text-primary-fixed">Compliance Status</p>
-                <i className="material-icons text-primary-fixed-dim/50">security</i>
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-black italic">94%</span>
-                <span className="text-xs font-bold uppercase tracking-tighter text-emerald-400">Healthy</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-                <div className="h-full w-[94%] bg-gradient-to-r from-orange-400 to-amber-300" />
-              </div>
-              <Button
-                type="button"
-                variant="secondary"
-                className="h-10 w-full border-0 bg-white text-xs font-black text-primary"
-                onClick={() => navigate('/desktop/history')}
-              >
-                Run Full Report
-              </Button>
-            </div>
-          </Card>
+       
 
           <Card title="Upcoming Payments" className="dark:border-slate-800 dark:bg-slate-900 md:hover:!shadow-sm">
             <div className="space-y-1">

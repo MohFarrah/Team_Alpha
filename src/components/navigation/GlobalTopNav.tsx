@@ -39,18 +39,93 @@ type ThemeToggleProps = {
   isDarkMode: boolean
   toggleDarkMode: () => void
   className?: string
+  showTooltip?: boolean
+  variant?: 'default' | 'floating' | 'mobile-header'
 }
 
-export function GlobalTopNavThemeToggle({ isDarkMode, toggleDarkMode, className = '' }: ThemeToggleProps) {
+export function GlobalTopNavThemeToggle({ 
+  isDarkMode, 
+  toggleDarkMode, 
+  className = '',
+  showTooltip = true,
+  variant = 'default'
+}: ThemeToggleProps) {
+  const variants = {
+    default: `
+      group relative flex h-10 w-10 shrink-0 items-center justify-center 
+      rounded-xl border border-slate-200 dark:border-slate-700
+      bg-white dark:bg-slate-800 
+      text-slate-600 dark:text-slate-300
+      transition-all duration-300 ease-out
+      hover:scale-110 hover:shadow-md
+      active:scale-95
+    `,
+    floating: `
+      group relative flex h-11 w-11 shrink-0 items-center justify-center 
+      rounded-2xl
+      bg-gradient-to-br from-white to-slate-50 dark:from-slate-800 dark:to-slate-900
+      text-slate-600 dark:text-slate-300
+      shadow-lg shadow-slate-200/50 dark:shadow-slate-800/50
+      transition-all duration-300 ease-out
+      hover:scale-110 hover:shadow-xl hover:rotate-6
+      active:scale-95
+      border border-slate-200/50 dark:border-slate-700/50
+      backdrop-blur-sm
+    `,
+    'mobile-header': `
+  group relative flex h-8 w-8 items-center justify-center  // قللنا من 9x9 إلى 8x8
+  rounded-full
+  bg-slate-100 dark:bg-slate-800
+  text-slate-600 dark:text-slate-300
+  transition-all duration-300 ease-out
+  hover:bg-slate-200 dark:hover:bg-slate-700
+  active:scale-95
+  shadow-sm
+    `
+  }
+
+  const iconVariants = {
+    default: 'material-icons text-[22px] leading-none transition-all duration-500 ease-out',
+    floating: 'material-icons text-2xl leading-none transition-all duration-500 ease-out group-hover:rotate-12',
+    'mobile-header': 'material-icons text-[20px] leading-none transition-all duration-500 ease-out'
+  }
+
   return (
-    <button
-      type="button"
-      onClick={toggleDarkMode}
-      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-transparent text-on-surface-variant transition-colors hover:bg-surface-container-low dark:text-primary-fixed-dim dark:hover:bg-dark-surface-container-low ${className}`}
-      aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-    >
-      <span className="material-icons text-[22px] leading-none">{isDarkMode ? 'light_mode' : 'dark_mode'}</span>
-    </button>
+    <div className="relative">
+      <button
+        type="button"
+        onClick={toggleDarkMode}
+        className={`theme-toggle ${variants[variant]} ${className}`}  // ← أضف theme-toggle هنا
+        aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+      >
+        <span className={`
+          ${iconVariants[variant]}
+          ${isDarkMode ? 'rotate-12 scale-110' : 'rotate-0 scale-100'}
+        `}>
+          {isDarkMode ? 'light_mode' : 'dark_mode'}
+        </span>
+
+        {/* Ripple effect */}
+        <span className="absolute inset-0 rounded-inherit bg-current opacity-0 transition-opacity group-active:opacity-10" />
+      </button>
+
+      {/* Tooltip for desktop */}
+      {showTooltip && variant !== 'mobile-header' && (
+        <span className="
+          absolute -top-8 left-1/2 -translate-x-1/2 
+          whitespace-nowrap rounded-md 
+          bg-slate-800 px-2 py-1 
+          text-[10px] font-semibold text-white 
+          opacity-0 transition-all duration-200
+          pointer-events-none
+          group-hover:opacity-100 group-hover:-translate-y-1
+          dark:bg-slate-700
+        ">
+          {isDarkMode ? 'Light mode' : 'Dark mode'}
+          <span className="absolute -bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rotate-45 bg-slate-800 dark:bg-slate-700" />
+        </span>
+      )}
+    </div>
   )
 }
 
@@ -69,15 +144,50 @@ export function GlobalTopNavBrandLink({ to = '/', onClick }: BrandLinkProps) {
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className="min-w-0 shrink-0 cursor-pointer text-left">
+      <button type="button" onClick={onClick} className="min-w-0 shrink-0 cursor-pointer text-left transition-transform hover:scale-105 active:scale-95">
         {wordmark}
       </button>
     )
   }
 
   return (
-    <Link to={to} className="min-w-0 shrink-0">
+    <Link to={to} className="min-w-0 shrink-0 transition-transform hover:scale-105 active:scale-95">
       {wordmark}
     </Link>
+  )
+}
+
+// Additional utility: A standalone version with brand and theme toggle for top navs
+type GlobalTopNavStandardProps = {
+  isDarkMode: boolean
+  toggleDarkMode: () => void
+  brandLinkTo?: string
+  showThemeToggle?: boolean
+  rightContent?: ReactNode
+}
+
+export function GlobalTopNavStandard({
+  isDarkMode,
+  toggleDarkMode,
+  brandLinkTo = '/',
+  showThemeToggle = true,
+  rightContent,
+}: GlobalTopNavStandardProps) {
+  return (
+    <GlobalTopNav>
+      <div className="flex items-center gap-4">
+        <GlobalTopNavBrandLink to={brandLinkTo} />
+      </div>
+      <div className="flex items-center gap-3">
+        {rightContent}
+        {showThemeToggle && (
+          <GlobalTopNavThemeToggle 
+            isDarkMode={isDarkMode} 
+            toggleDarkMode={toggleDarkMode} 
+            variant="default"
+          />
+        )}
+      </div>
+    </GlobalTopNav>
   )
 }

@@ -1,14 +1,15 @@
-import { EscrowPaymentsView } from '../../features/escrow/EscrowPaymentsView'
+// C:\Users\yafan\Team_Alpha\src\pages\desktop\EscrowPaymentsPage.tsx
+import { EscrowPaymentsDashboard } from '../../features/escrow/EscrowPaymentsView'
 
 /**
- * تم تنظيف الملف من AppLayout لمنع تكرار الـ Sidebar والـ Topbar الذي ظهر في الصور السابقة.
- * الصفحة الآن ترجع محتوى دفعات الضمان (Escrow) مباشرة.
+ * تم تنظيف الملف من AppLayout لمنع تكرار الـ Sidebar والـ Topbar
+ * الصفحة الآن ترجع محتوى الضمان والمدفوعات مباشرة
  */
 
 export function DesktopEscrowPaymentsPage() {
   return (
     <div className="w-full animate-in fade-in duration-500">
-      <EscrowPaymentsView />
+      <EscrowPaymentsDashboard />
     </div>
   )
 }
@@ -16,7 +17,7 @@ export function DesktopEscrowPaymentsPage() {
 export function DesktopWorkerEscrowPaymentsPage() {
   return (
     <div className="w-full animate-in fade-in duration-500">
-      <EscrowPaymentsView backTo="/desktop/dashboard/worker" backLabel="Back to dashboard" />
+      <EscrowPaymentsDashboard backTo="/desktop/dashboard/worker" backLabel="Back to dashboard" />
     </div>
   )
 }

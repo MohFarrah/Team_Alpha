@@ -1,7 +1,9 @@
 ﻿import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
+// --- Types ---
 type EscrowStatus = 'ESCROWED' | 'RELEASED' | 'PROCESSING';
+type TxStatus = 'Completed' | 'Processing' | 'Failed' | 'Pending';
 
 type EscrowRow = {
   title: string;
@@ -14,295 +16,552 @@ type EscrowRow = {
   actionLabel: string;
 };
 
-const INITIAL_ROWS: EscrowRow[] = [
-  { title: 'AI Infrastructure Dev', entity: 'Nexus Solutions', trxId: '#TRX-8291', icon: 'handshake', status: 'ESCROWED', amount: '$45,000.00', subline: 'ETA Release: Oct 24', actionLabel: 'Manage' },
+type TxRow = {
+  id: string;
+  date: string;
+  time: string;
+  typeLabel: string;
+  payeePrimary: string;
+  payeeSecondary: string;
+  status: TxStatus;
+  amount: string;
+  amountRaw: number;
+};
+
+// --- Mock Data ---
+const INITIAL_ESCROW_ROWS: EscrowRow[] = [
+  { title: 'AI Infrastructure Dev', entity: 'Nexus Solutions', trxId: '#TRX-8291', icon: 'handshake', status: 'ESCROWED', amount: '$45,000.00', subline: 'ETA: Oct 24', actionLabel: 'Manage' },
   { title: 'Q3 Backend Scaling', entity: 'CloudSync Ltd', trxId: '#TRX-7455', icon: 'code', status: 'RELEASED', amount: '$12,800.00', subline: 'Released: Oct 18', actionLabel: 'Invoice' },
-  { title: 'UI/UX Brand Refresh', entity: 'DesignFlow Studio', trxId: '#TRX-9001', icon: 'palette', status: 'PROCESSING', amount: '$8,500.00', subline: 'Est. 24-48 hours', actionLabel: 'Details' },
+  { title: 'UI/UX Brand Refresh', entity: 'DesignFlow Studio', trxId: '#TRX-9001', icon: 'palette', status: 'PROCESSING', amount: '$8,500.00', subline: 'Est. 24h', actionLabel: 'Details' },
   { title: 'Global Localization', entity: 'LinguaLink', trxId: '#TRX-1234', icon: 'public', status: 'ESCROWED', amount: '$24,350.00', subline: 'Milestone: Alpha', actionLabel: 'Approve' },
 ];
 
-function statusBadge(status: EscrowStatus) {
+const INITIAL_TX_ROWS: TxRow[] = [
+  { id: 'TRN-9921-X', date: 'Oct 24', time: '14:32', typeLabel: 'Invoice', payeePrimary: 'Nova Digital Ltd.', payeeSecondary: 'ID: TRN-9921-X', status: 'Completed', amount: '$12,450.00', amountRaw: 12450 },
+  { id: 'TRN-4421-W', date: 'Oct 23', time: '09:15', typeLabel: 'Withdrawal', payeePrimary: 'Internal Wallet', payeeSecondary: 'to Chase *4421', status: 'Processing', amount: '$4,200.00', amountRaw: 4200 },
+  { id: 'TRN-8812-Y', date: 'Oct 22', time: '18:45', typeLabel: 'Contract', payeePrimary: 'Marcus Wright', payeeSecondary: 'ID: TRN-8812-Y', status: 'Completed', amount: '$850.00', amountRaw: 850 },
+  { id: 'TRN-7734-P', date: 'Oct 21', time: '11:02', typeLabel: 'Invoice', payeePrimary: 'Zenith Solutions', payeeSecondary: 'ID: TRN-7734-P', status: 'Failed', amount: '$2,900.00', amountRaw: 2900 },
+  { id: 'TRN-1123-Z', date: 'Oct 20', time: '15:55', typeLabel: 'Invoice', payeePrimary: 'Alpha Systems', payeeSecondary: 'ID: TRN-1123-Z', status: 'Pending', amount: '$18,200.00', amountRaw: 18200 },
+];
+
+// --- Helpers ---
+function getStatusConfig(status: EscrowStatus) {
   const configs = {
-    ESCROWED: { label: 'ESCROWED', wrap: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/20', dot: 'bg-amber-500' },
-    RELEASED: { label: 'RELEASED', wrap: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/20', dot: 'bg-emerald-500' },
-    PROCESSING: { label: 'PROCESSING', wrap: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 ring-blue-500/20', dot: 'bg-blue-500' },
+    ESCROWED: { label: 'HOLD', color: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' },
+    RELEASED: { label: 'RELEASED', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' },
+    PROCESSING: { label: 'PROCESS', color: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400' },
   };
   return configs[status];
 }
-type EscrowPaymentsViewProps = {
-  /** Parent hub when leaving escrow (employer: Payments hub; worker: dashboard). */
-  backTo?: string
-  backLabel?: string
+
+function StatusBadge({ status }: { status: TxStatus }) {
+  const styles = {
+    Completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400',
+    Processing: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400',
+    Failed: 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400',
+    Pending: 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400',
+  };
+  return (
+    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${styles[status]}`}>
+      {status}
+    </span>
+  );
 }
 
-export function EscrowPaymentsView({
-  backTo = '/desktop/payments',
-  backLabel = 'Back to payments',
-}: EscrowPaymentsViewProps) {
-    const [rows, setRows] = useState<EscrowRow[]>(INITIAL_ROWS);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isVerifying, setIsVerifying] = useState(false);
-  const rowsPerPage = 3;
-
-  const filteredRows = useMemo(() => {
-    return rows.filter(row =>
-      row.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      row.entity.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [searchTerm, rows]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
-
-  const currentTableData = useMemo(() => {
-    const firstPageIndex = (currentPage - 1) * rowsPerPage;
-    return filteredRows.slice(firstPageIndex, firstPageIndex + rowsPerPage);
-  }, [currentPage, filteredRows]);
-
-  const goToPage = (page: number) => {
-    if (page >= 1 && page <= totalPages) setCurrentPage(page);
-  };
-
-  const handleReleaseAll = () => {
-    if (confirm('Are you sure?')) {
-      setRows(prev => prev.map(r => r.status === 'ESCROWED' ? { ...r, status: 'RELEASED', subline: 'Released Just Now' } : r));
-    }
-  };
-
-  const handleVerify = () => {
-    setIsVerifying(true);
-    setTimeout(() => {
-      setIsVerifying(false);
-      alert('Verified! ✅');
-    }, 2000);
-  };
+// Transaction Details Modal Component
+function TransactionDetailsModal({ 
+  transaction, 
+  onClose 
+}: { 
+  transaction: TxRow | null; 
+  onClose: () => void;
+}) {
+  if (!transaction) return null;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 p-4 text-slate-600 transition-colors duration-300 animate-in fade-in duration-500 md:p-6 dark:text-slate-300">
-      <Link
-        to={backTo}
-        className="inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-hover dark:text-primary-fixed-dim dark:hover:text-primary-fixed-dim"
-      >
-        <span className="material-icons text-base leading-none">arrow_back</span>
-        {backLabel}
-      </Link>
-
-      {/* Breadcrumbs */}
-      <nav className="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-400 dark:text-slate-600 uppercase tracking-widest">
-        <span>Enterprise Finance</span>
-        <span className="material-symbols-outlined text-[10px]">chevron_right</span>
-        <span className="text-primary dark:text-primary-fixed-dim">Escrow & Payments</span>
-      </nav>
-
-      {/* Header */}
-      <header className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-        <div className="space-y-1">
-          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight uppercase">Escrow Control Center</h2>
-          <p className="text-slate-500 dark:text-slate-400">Monitor locked assets and release cycles across global contracts.</p>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <button onClick={() => alert('Exporting...')} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition-all hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800">
-            <span className="material-symbols-outlined text-lg text-slate-400">file_download</span>
-            Export Report
-          </button>
-          <button onClick={handleReleaseAll} className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-white shadow-lg shadow-primary/20 hover:bg-primary-hover transition-all">
-            <span className="material-symbols-outlined text-lg">account_balance</span>
-            Release All Eligible
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="w-full max-w-md transform rounded-2xl bg-white p-6 shadow-2xl transition-all dark:bg-slate-900">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">Transaction Details</h2>
+          <button
+            onClick={onClose}
+            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <span className="material-icons">close</span>
           </button>
         </div>
-      </header>
 
-      {/* Stats Cards */}
-      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {[
-          { label: 'Total Value Managed', val: '$1,420,850.00', change: '+12%', icon: 'show_chart', color: 'text-primary dark:text-primary-fixed-dim', bg: 'bg-primary-container/10' },
-          { label: 'Locked in Escrow', val: '$584,200.00', sub: '41% of total', icon: 'lock', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-500/10', bar: '41%' },
-          { label: 'Released Funds (MTD)', val: '$836,650.00', sub: 'ON TRACK', icon: 'verified', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-500/10' }
-        ].map((stat, i) => (
-          <div key={i} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-sm">
-            <div className="flex justify-between items-start mb-4">
-              <div className={`p-2 ${stat.bg} rounded-lg ${stat.color}`}>
-                <span className="material-symbols-outlined">{stat.icon}</span>
-              </div>
-              <span className={`px-2 py-1 rounded-full text-[10px] font-black uppercase ${stat.color} bg-slate-100 dark:bg-slate-800/50`}>
-                {stat.change || stat.sub}
-              </span>
+        <div className="space-y-4">
+          <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-sm text-slate-500">Transaction ID</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{transaction.id}</span>
             </div>
-            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">{stat.label}</p>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-white mt-1 tracking-tight">{stat.val}</h3>
-            {stat.bar && (
-              <div className="mt-4 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-amber-500" style={{ width: stat.bar }}></div>
-              </div>
-            )}
-          </div>
-        ))}
-      </section>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-8 space-y-4">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-sm">
-            <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
-              <h3 className="font-black text-slate-900 dark:text-white uppercase text-sm tracking-tight">Recent Transactions</h3>
-              <div className="flex items-center gap-2">
-                {showSearch && (
-                  <input
-                    autoFocus
-                    type="text"
-                    placeholder="Search..."
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-900 outline-none transition-all focus:border-primary-container dark:border-slate-800 dark:bg-slate-800 dark:text-white"
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                )}
-                <button onClick={() => setShowSearch(!showSearch)} className="p-2 text-slate-400 hover:text-primary dark:hover:text-white transition-colors">
-                  <span className="material-symbols-outlined">search</span>
-                </button>
-              </div>
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-sm text-slate-500">Date</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{transaction.date}</span>
             </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full hidden sm:table text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                    <th className="px-6 py-4">Contract / Entity</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4 text-right">Amount</th>
-                    <th className="px-6 py-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
-                  {currentTableData.map((row) => {
-                    const b = statusBadge(row.status);
-                    return (
-                      <tr key={row.trxId} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
-                        <td className="px-6 py-5">
-                          <div className="flex items-center gap-4">
-                            <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:text-primary dark:group-hover:text-primary-fixed-dim transition-all">
-                              <span className="material-symbols-outlined">{row.icon}</span>
-                            </div>
-                            <div>
-                              <p className="font-bold text-slate-900 dark:text-white text-sm">{row.title}</p>
-                              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase">{row.entity} • {row.trxId}</p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-5">
-                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black border ${b.wrap}`}>
-                            <span className={`h-1 w-1 rounded-full ${b.dot}`} />
-                            {b.label}
-                          </span>
-                        </td>
-                        <td className="px-6 py-5 text-right">
-                          <p className="font-black text-slate-900 dark:text-white text-sm tracking-tight">{row.amount}</p>
-                          <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">{row.subline}</p>
-                        </td>
-                        <td className="px-6 py-5 text-right">
-                          <button className="text-[11px] font-black text-primary dark:text-primary-fixed-dim hover:text-primary-hover dark:hover:text-primary-fixed-dim transition-colors uppercase tracking-widest">
-                            {row.actionLabel}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-sm text-slate-500">Time</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{transaction.time}</span>
             </div>
-
-            {/* Pagination */}
-            <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/80">
-              <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                Showing {currentTableData.length} of {filteredRows.length} results
-              </p>
-              <div className="flex gap-2">
-                <button onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30">
-                  <span className="material-symbols-outlined">chevron_left</span>
-                </button>
-                <span className="px-3 py-1 bg-primary text-white rounded text-xs font-black">{currentPage}</span>
-                <button onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30">
-                  <span className="material-symbols-outlined">chevron_right</span>
-                </button>
-              </div>
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-sm text-slate-500">Type</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{transaction.typeLabel}</span>
             </div>
-          </div>
-        </section>
-
-        <aside className="lg:col-span-4 space-y-6">
-          {/* Currency Distribution Card */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-sm">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h3 className="font-black text-slate-900 dark:text-white uppercase text-sm tracking-tight">Currency Distribution</h3>
-                <p className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase mt-1">Portfolio breakdown</p>
-              </div>
-              <button className="text-slate-400 hover:text-slate-900 dark:hover:text-white"><span className="material-symbols-outlined">more_vert</span></button>
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-sm text-slate-500">Recipient</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{transaction.payeePrimary}</span>
             </div>
-
-            <div className="flex justify-center mb-10">
-              <div className="w-40 h-40 relative">
-                <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                  <circle cx="18" cy="18" r="16" fill="none" className="stroke-slate-100 dark:stroke-slate-800" strokeWidth="4"></circle>
-                  <circle cx="18" cy="18" r="16" fill="none" stroke="var(--color-primary)" strokeWidth="4" strokeDasharray="76, 100" strokeLinecap="round"></circle>
-                  <circle cx="18" cy="18" r="16" fill="none" stroke="#FBBF24" strokeWidth="4" strokeDasharray="15, 100" strokeDashoffset="-76" strokeLinecap="round"></circle>
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-black text-slate-900 dark:text-white">4</span>
-                  <span className="text-[8px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Assets</span>
-                </div>
-              </div>
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-sm text-slate-500">Amount</span>
+              <span className="text-lg font-bold text-blue-600 dark:text-blue-400">{transaction.amount}</span>
             </div>
-
-            <div className="space-y-4">
-              {[
-                { color: 'bg-primary-container', label: 'USD', percent: '76%', amount: '$1.08M' },
-                { color: 'bg-amber-400', label: 'EUR', percent: '15%', amount: '$213K' }
-              ].map((cur) => (
-                <div key={cur.label}>
-                  <div className="flex justify-between text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className={`w-2 h-2 rounded-full ${cur.color}`}></span>
-                      <span>{cur.label}</span>
-                    </div>
-                    <span>{cur.percent} <span className="text-slate-300 dark:text-slate-600 ml-2">{cur.amount}</span></span>
-                  </div>
-                  <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className={`h-full ${cur.color}`} style={{ width: cur.percent }}></div>
-                  </div>
-                </div>
-              ))}
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-slate-500">Status</span>
+              <StatusBadge status={transaction.status} />
             </div>
           </div>
 
-          {/* Payout Window */}
-          <div className="bg-primary rounded-2xl p-6 text-white shadow-xl shadow-primary/25 relative overflow-hidden">
-            <div className="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] mb-6 opacity-80">Next Payout Window</h3>
-            
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div>
-                <p className="text-[9px] font-bold uppercase opacity-60">Est. Date</p>
-                <p className="text-lg font-black tracking-tighter">Oct 26, 2023</p>
-              </div>
-              <div className="text-right">
-                <p className="text-[9px] font-bold uppercase opacity-60">Total Release</p>
-                <p className="text-lg font-black tracking-tighter">$142,500</p>
-              </div>
-            </div>
-
-            <button
-              onClick={handleVerify}
-              disabled={isVerifying}
-              className="w-full bg-white text-on-primary-fixed py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-primary-fixed transition-all flex items-center justify-center gap-2"
-            >
-              {isVerifying ? 'Verifying...' : <><span className="material-symbols-outlined text-sm">verified_user</span> Verify Milestones</>}
-            </button>
-          </div>
-        </aside>
+          <button
+            onClick={onClose}
+            className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 py-2.5 text-sm font-semibold text-white transition-all hover:shadow-lg"
+          >
+            Close
+          </button>
+        </div>
       </div>
     </div>
   );
 }
+
+// --- Main Component ---
+interface PaymentsDashboardProps {
+  backTo?: string;
+  backLabel?: string;
+}
+
+export function PaymentsDashboard({
+  backTo = '/desktop/payments',
+  backLabel = 'Back',
+}: PaymentsDashboardProps) {
+  // State
+  const [activeTab, setActiveTab] = useState<'escrow' | 'history'>('escrow');
+  const [escrows] = useState<EscrowRow[]>(INITIAL_ESCROW_ROWS);
+  const [transactions, setTransactions] = useState<TxRow[]>(INITIAL_TX_ROWS);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState<TxRow | null>(null);
+  const [newPayment, setNewPayment] = useState({ payee: '', amount: '', type: 'Invoice' });
+  
+  // Filter states
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState('All');
+  const [filterStatus, setFilterStatus] = useState('All');
+
+  // Filtered data
+  const filteredTransactions = useMemo(() => {
+    return transactions.filter(tx => {
+      const matchesSearch = tx.payeePrimary.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                            tx.id.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesType = filterType === 'All' || tx.typeLabel === filterType;
+      const matchesStatus = filterStatus === 'All' || tx.status === filterStatus;
+      return matchesSearch && matchesType && matchesStatus;
+    });
+  }, [searchTerm, filterType, filterStatus, transactions]);
+
+  // Add new payment
+  const handleAddPayment = () => {
+    if (!newPayment.payee || !newPayment.amount) {
+      alert('Please fill all fields');
+      return;
+    }
+
+    const newTransaction: TxRow = {
+      id: `TRN-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`,
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      typeLabel: newPayment.type,
+      payeePrimary: newPayment.payee,
+      payeeSecondary: `ID: PENDING`,
+      status: 'Pending',
+      amount: `$${parseFloat(newPayment.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}`,
+      amountRaw: parseFloat(newPayment.amount)
+    };
+
+    setTransactions([newTransaction, ...transactions]);
+    setIsModalOpen(false);
+    setNewPayment({ payee: '', amount: '', type: 'Invoice' });
+    
+    // Show success message
+    alert('Payment sent successfully!');
+  };
+
+  const handleExport = () => {
+    // Create CSV content
+    const headers = ['ID,Date,Type,Recipient,Status,Amount\n'];
+    const csvRows = filteredTransactions.map(tx => 
+      `${tx.id},${tx.date},${tx.typeLabel},${tx.payeePrimary},${tx.status},${tx.amountRaw}`
+    ).join('\n');
+    
+    const blob = new Blob([headers + csvRows], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `transactions_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    alert('Transactions exported successfully!');
+  };
+
+  const handleReleaseAll = () => {
+    if (confirm('Are you sure you want to release all eligible funds?')) {
+      alert('All eligible funds have been released!');
+    }
+  };
+
+  const resetFilters = () => {
+    setSearchTerm('');
+    setFilterType('All');
+    setFilterStatus('All');
+  };
+
+  // Calculate stats
+  const totalValue = transactions.reduce((sum, tx) => sum + tx.amountRaw, 0);
+  const totalPending = transactions.filter(tx => tx.status === 'Pending').length;
+  const pendingAmount = transactions
+    .filter(tx => tx.status === 'Pending')
+    .reduce((sum, tx) => sum + tx.amountRaw, 0);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6 md:py-8">
+        
+        {/* Header */}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <Link 
+              to={backTo} 
+              className="inline-flex items-center gap-1 text-sm text-slate-500 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+            >
+              <span className="material-icons text-base">arrow_back</span>
+              <span>{backLabel}</span>
+            </Link>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:mt-4 sm:text-3xl">
+              Payments
+            </h1>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+              Manage escrow contracts and track transactions
+            </p>
+          </div>
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:shadow-xl hover:scale-105 active:scale-95"
+          >
+            <span className="material-icons text-base">add</span>
+            New Payment
+          </button>
+        </div>
+
+        {/* Stats Cards - Dynamic */}
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:mb-8 sm:gap-4 md:grid-cols-4">
+          {[
+            { label: 'Total Value', value: `$${(totalValue / 1000).toFixed(1)}K`, change: '+12%', color: 'text-blue-600 dark:text-blue-400', bg: 'from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/20' },
+            { label: 'In Escrow', value: '$584K', change: '41%', color: 'text-amber-600 dark:text-amber-400', bg: 'from-amber-50 to-amber-100 dark:from-amber-950/30 dark:to-amber-900/20' },
+            { label: 'Released', value: '$836K', change: '+8%', color: 'text-emerald-600 dark:text-emerald-400', bg: 'from-emerald-50 to-emerald-100 dark:from-emerald-950/30 dark:to-emerald-900/20' },
+            { label: 'Pending', value: totalPending.toString(), change: `$${(pendingAmount / 1000).toFixed(1)}K`, color: 'text-purple-600 dark:text-purple-400', bg: 'from-purple-50 to-purple-100 dark:from-purple-950/30 dark:to-purple-900/20' },
+          ].map((stat) => (
+            <div 
+              key={stat.label} 
+              className={`rounded-2xl bg-gradient-to-br ${stat.bg} p-3 sm:p-4 backdrop-blur-sm transition-all hover:scale-[1.02]`}
+            >
+              <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:text-[10px]">
+                {stat.label}
+              </p>
+              <p className="mt-1 text-base font-bold text-slate-900 dark:text-white sm:text-xl">{stat.value}</p>
+              <p className={`mt-1 text-[9px] font-semibold sm:text-[11px] ${stat.color}`}>{stat.change}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Tabs */}
+        <div className="mb-5 flex gap-1 border-b border-slate-200 dark:border-slate-800 sm:mb-6">
+          <button
+            onClick={() => setActiveTab('escrow')}
+            className={`relative px-3 py-2 text-xs font-semibold transition-all sm:px-4 sm:py-2.5 sm:text-sm ${
+              activeTab === 'escrow'
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
+            }`}
+          >
+            Escrow Contracts
+            {activeTab === 'escrow' && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-600 to-blue-400" />
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('history')}
+            className={`relative px-3 py-2 text-xs font-semibold transition-all sm:px-4 sm:py-2.5 sm:text-sm ${
+              activeTab === 'history'
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300'
+            }`}
+          >
+            Transaction History ({transactions.length})
+            {activeTab === 'history' && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-600 to-blue-400" />
+            )}
+          </button>
+        </div>
+
+        {/* ESCROW SECTION */}
+        {activeTab === 'escrow' && (
+          <div className="space-y-3">
+            {escrows.map((escrow) => {
+              const status = getStatusConfig(escrow.status);
+              return (
+                <div
+                  key={escrow.trxId}
+                  className="group rounded-2xl border border-slate-200 bg-white/80 p-3 backdrop-blur-sm transition-all hover:shadow-lg hover:scale-[1.01] dark:border-slate-800 dark:bg-slate-900/80 sm:p-4"
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 sm:h-11 sm:w-11">
+                        <span className="material-symbols-outlined text-slate-600 dark:text-slate-300">
+                          {escrow.icon}
+                        </span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white sm:text-base">
+                          {escrow.title}
+                        </h3>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 sm:text-xs">{escrow.entity}</p>
+                        <p className="text-[10px] text-slate-400 dark:text-slate-500 sm:text-xs">{escrow.subline}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between sm:block sm:text-right">
+                      <p className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">{escrow.amount}</p>
+                      <p className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-semibold sm:text-[10px] ${status.color}`}>
+                        {status.label}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            
+            <button
+              onClick={handleReleaseAll}
+              className="group w-full rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 py-3 text-sm font-semibold text-blue-600 transition-all hover:border-blue-400 hover:bg-blue-50/50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-blue-400 dark:hover:border-blue-500 dark:hover:bg-blue-950/20 sm:py-3.5"
+            >
+              <span className="flex items-center justify-center gap-2">
+                <span className="material-icons text-base">lock_open</span>
+                Release All Eligible Funds
+              </span>
+            </button>
+          </div>
+        )}
+
+        {/* TRANSACTION HISTORY SECTION */}
+        {activeTab === 'history' && (
+          <>
+            {/* Filters Bar */}
+            <div className="mb-4 space-y-3 rounded-2xl border border-slate-200 bg-white/50 p-3 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/50 sm:p-4">
+              {/* Search */}
+              <div className="relative">
+                <span className="material-icons absolute left-3 top-1/2 text-base -translate-y-1/2 text-slate-400">
+                  search
+                </span>
+                <input
+                  type="text"
+                  placeholder="Search by name or transaction ID..."
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:py-2.5"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+
+              {/* Filters Row */}
+              <div className="flex flex-wrap gap-2">
+                <select
+                  value={filterType}
+                  onChange={(e) => setFilterType(e.target.value)}
+                  className="flex-1 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium outline-none transition-all focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:flex-none sm:px-3"
+                >
+                  <option value="All">All Types</option>
+                  <option value="Invoice">Invoice</option>
+                  <option value="Contract">Contract</option>
+                  <option value="Withdrawal">Withdrawal</option>
+                </select>
+
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className="flex-1 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium outline-none transition-all focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white sm:flex-none sm:px-3"
+                >
+                  <option value="All">All Status</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Processing">Processing</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Failed">Failed</option>
+                </select>
+
+                {(searchTerm || filterType !== 'All' || filterStatus !== 'All') && (
+                  <button
+                    onClick={resetFilters}
+                    className="rounded-xl px-2 py-1.5 text-xs font-medium text-blue-600 transition-all hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/30 sm:px-3"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Transactions List */}
+            <div className="space-y-3">
+              {filteredTransactions.length === 0 ? (
+                <div className="rounded-2xl border border-slate-200 bg-white/80 p-8 text-center backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80 sm:p-12">
+                  <span className="material-icons text-3xl text-slate-400 sm:text-4xl">inbox</span>
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">No transactions found</p>
+                </div>
+              ) : (
+                filteredTransactions.map((tx) => (
+                  <div
+                    key={tx.id}
+                    className="group rounded-2xl border border-slate-200 bg-white/80 p-3 backdrop-blur-sm transition-all hover:shadow-lg hover:scale-[1.01] dark:border-slate-800 dark:bg-slate-900/80 sm:p-4"
+                  >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                            {tx.payeePrimary}
+                          </span>
+                          <StatusBadge status={tx.status} />
+                        </div>
+                        <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400 sm:text-xs">
+                          {tx.date} • {tx.typeLabel} • {tx.id}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 sm:block sm:text-right">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">{tx.amount}</p>
+                        <button 
+                          onClick={() => setSelectedTransaction(tx)}
+                          className="text-[10px] text-blue-600 transition-all hover:underline dark:text-blue-400 sm:text-xs"
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+              
+              {filteredTransactions.length > 0 && (
+                <button
+                  onClick={handleExport}
+                  className="group mt-2 w-full rounded-2xl border border-slate-200 bg-white/50 py-3 text-sm font-semibold text-slate-600 transition-all hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-800/30 sm:py-3.5"
+                >
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="material-icons text-base">download</span>
+                    Export Transactions
+                  </span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* New Payment Modal */}
+        {isModalOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+            onClick={(e) => e.target === e.currentTarget && setIsModalOpen(false)}
+          >
+            <div className="w-full max-w-md transform rounded-2xl bg-white p-5 shadow-2xl transition-all dark:bg-slate-900 sm:p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">Send Payment</h2>
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  <span className="material-icons">close</span>
+                </button>
+              </div>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    Recipient Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Enter recipient name"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    value={newPayment.payee}
+                    onChange={(e) => setNewPayment({ ...newPayment, payee: e.target.value })}
+                  />
+                </div>
+                
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    Amount (USD)
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="0.00"
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    value={newPayment.amount}
+                    onChange={(e) => setNewPayment({ ...newPayment, amount: e.target.value })}
+                  />
+                </div>
+                
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    Payment Type
+                  </label>
+                  <select
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    value={newPayment.type}
+                    onChange={(e) => setNewPayment({ ...newPayment, type: e.target.value })}
+                  >
+                    <option>Invoice</option>
+                    <option>Contract</option>
+                    <option>Withdrawal</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-6 flex gap-3">
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold transition-all hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleAddPayment}
+                  className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 py-2.5 text-sm font-semibold text-white transition-all hover:shadow-lg hover:scale-105 active:scale-95"
+                >
+                  Send Payment
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Transaction Details Modal */}
+        <TransactionDetailsModal 
+          transaction={selectedTransaction}
+          onClose={() => setSelectedTransaction(null)}
+        />
+      </div>
+    </div>
+  );
+}
+
+// Export for compatibility
+export const EscrowPaymentsView = PaymentsDashboard;
+export const EscrowPaymentsDashboard = PaymentsDashboard;
