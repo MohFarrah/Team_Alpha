@@ -2,20 +2,20 @@ import { supabase } from './supabase/client'
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`
 
+// تعديل كلاس الخطأ ليتوافق مع 'erasableSyntaxOnly'
 export class EdgeError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-  ) {
+  readonly status: number; // تعريف المتغير خارج الـ constructor
+
+  constructor(status: number, message: string) {
     super(message)
     this.name = 'EdgeError'
+    this.status = status // التعيين اليدوي بدلاً من استخدام public في الـ constructor
   }
 }
 
 /**
  * Call a Supabase Edge Function.
- * Automatically injects the user's JWT and generates an Idempotency-Key
- * for state-changing operations.
+ * Note: Idempotency-Key is passed in body to avoid CORS preflight issues.
  */
 export async function edgeCall<T = unknown>(
   functionName: string,
@@ -32,7 +32,8 @@ export async function edgeCall<T = unknown>(
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${session.access_token}`,
-      'Idempotency-Key': key,
+      // السطر معطل لتجنب CORS Error كما في الفحص السابق
+      // 'Idempotency-Key': key, 
     },
     body: JSON.stringify({ ...payload, idempotency_key: key }),
   })

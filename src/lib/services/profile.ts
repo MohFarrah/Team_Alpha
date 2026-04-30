@@ -36,3 +36,20 @@ export async function getMyWorkers() {
     .not('worker_id', 'is', null)
   return data ?? []
 }
+
+/** Remove a worker (disconnect from all contracts) - لا يحذف المستخدم، فقط يفصل علاقته بالعقود */
+export async function removeWorker(workerId: string) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Not authenticated')
+
+  // فصل العامل عن جميع العقود (جعل worker_id = null)
+  const { error: updateError } = await supabase
+    .from('contracts')
+    .update({ worker_id: null })
+    .eq('worker_id', workerId)
+    .eq('employer_id', user.id)  // التأكد من أن المستخدم الحالي هو صاحب العقد
+
+  if (updateError) throw updateError
+
+  return { success: true }
+}

@@ -25,16 +25,62 @@ export async function getContractEscrowBalance(contractId: string, currency: str
 }
 
 /** Worker's spendable wallet balance for a currency. */
+/** Worker's spendable wallet balance for a currency. */
+/** Worker's spendable wallet balance for a currency. */
 export async function getWalletBalance(currency: string) {
-  // maybeSingle() returns null (not 406) when no wallet account exists yet
-  const { data } = await supabase
-    .from('account_balances')
-    .select('balance_minor')
-    .eq('type', 'worker_wallet')
-    .eq('currency', currency)
-    .is('contract_id', null)
-    .maybeSingle()
-  return data?.balance_minor ?? 0
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      console.log('No user logged in');
+      return 0;
+    }
+
+    // الحصول على account_id للمحفظة
+    const { data: walletAccount, error: accountError } = await supabase
+      .from('accounts')
+      .select('id')
+      .eq('type', 'worker_wallet')
+      .eq('owner_user_id', user.id)
+      .maybeSingle();
+
+    if (accountError) {
+      console.error('Error fetching wallet account:', accountError);
+      return 0;
+    }
+
+    if (!walletAccount) {
+      console.log('No wallet account found for user:', user.id);
+      return 0;
+    }
+
+    // حساب الرصيد مباشرة من ledger_entries
+    const { data: entries, error: entriesError } = await supabase
+      .from('ledger_entries')
+      .select('amount_minor, direction')
+      .eq('account_id', walletAccount.id);
+
+    if (entriesError) {
+      console.error('Error fetching ledger entries:', entriesError);
+      return 0;
+    }
+
+    let balance = 0;
+    if (entries && entries.length > 0) {
+      for (const entry of entries) {
+        if (entry.direction === 'C') {
+          balance += entry.amount_minor;
+        } else if (entry.direction === 'D') {
+          balance -= entry.amount_minor;
+        }
+      }
+    }
+
+    console.log('💰 Wallet balance calculated:', balance, 'minor units = $', balance / 100);
+    return balance;
+  } catch (error) {
+    console.error('getWalletBalance error:', error);
+    return 0;
+  }
 }
 
 /** All payments for a contract. */

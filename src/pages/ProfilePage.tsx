@@ -532,7 +532,7 @@ function PaymentMethodsSection() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  const blankDraft = { bankName: "", routingOrIban: "", lastFour: "", accountLabel: "", settlementCurrency: "USD" as CurrencyCode };
+  const blankDraft = { bankName: "", routingOrIban: "", lastFour: "", accountLabel: "", settlementCurrency: "USD" as CurrencyCode, kind: "bank" as PayoutMethodKind };
   const [draft, setDraft] = useState(blankDraft);
 
   useEffect(() => {
@@ -548,7 +548,7 @@ function PaymentMethodsSection() {
     setSaveError(null);
     try {
       await addPayoutMethod({
-        kind: "bank_transfer" as PayoutMethodKind,
+        kind: draft.kind,
         label: draft.accountLabel.trim() || draft.bankName.trim(),
         lastFour: draft.lastFour.trim().slice(-4) || undefined,
         bankName: draft.bankName.trim(),
@@ -575,6 +575,7 @@ function PaymentMethodsSection() {
       lastFour: m.last_four ?? "",
       accountLabel: m.label ?? "",
       settlementCurrency: (m.account_currency as CurrencyCode) ?? "USD",
+      kind: m.kind,
     });
   };
 
@@ -618,6 +619,9 @@ function PaymentMethodsSection() {
                       Settles in{" "}
                       <span className="font-bold text-primary dark:text-primary-fixed-dim">{m.account_currency}</span>
                       {m.is_default && <span className="ml-2 text-green-600 dark:text-green-400 font-bold">• Default</span>}
+                    </p>
+                    <p className="text-[8px] sm:text-[9px] text-slate-400 mt-0.5">
+                      Type: <span className="font-medium">{m.kind}</span>
                     </p>
                   </div>
                 </div>
@@ -665,6 +669,23 @@ function PaymentMethodsSection() {
                 />
               </label>
             ))}
+            <label className="block md:col-span-2">
+              <span className="text-[10px] sm:text-xs font-semibold text-slate-500">Payment Type</span>
+              <select
+                value={draft.kind}
+                onChange={(e) => setDraft((d) => ({ ...d, kind: e.target.value as PayoutMethodKind }))}
+                className="mt-1 w-full md:max-w-xs rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 sm:px-3 py-2 sm:py-2.5 font-semibold text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+              >
+                <option value="bank">🏦 Bank Transfer</option>
+                <option value="wise">🌐 Wise / Payoneer</option>
+                <option value="paypal">📧 PayPal</option>
+                <option value="crypto">₿ Crypto Wallet</option>
+                <option value="card">💳 Credit / Debit Card</option>
+                <option value="mobile">📱 Apple Pay / Google Pay</option>
+                <option value="cash">💵 Cash / Check</option>
+              </select>
+              <p className="text-[9px] text-slate-400 mt-1">Choose how you want to receive funds</p>
+            </label>
             <label className="block md:col-span-2">
               <span className="text-[10px] sm:text-xs font-semibold text-slate-500">Settlement currency</span>
               <select

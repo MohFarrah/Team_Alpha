@@ -16,9 +16,12 @@ function fmt(minor: number, currency = 'USD') {
 }
 
 function ContractItem({ contract }: { contract: Contract }) {
-  const rate = contract.payment_frequency === 'hourly'
-    ? `${fmt(contract.rate_minor, contract.currency)} / hr`
-    : `${fmt(contract.rate_minor, contract.currency)} / mo`
+  // إزالة المقارنة مع 'hourly' لأنها غير موجودة
+  const rate = `${fmt(contract.rate_minor, contract.currency)} / ${
+    contract.payment_frequency === 'one_time' ? 'total' : 
+    contract.payment_frequency === 'milestone' ? 'milestone' : 'month'
+  }`
+  
   return (
     <div className="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 transition-all">
       <div className="flex items-center gap-4">
@@ -33,7 +36,8 @@ function ContractItem({ contract }: { contract: Contract }) {
       <div className="text-right">
         <p className="font-bold text-slate-900 dark:text-white">{rate}</p>
         <span className="rounded bg-primary-fixed dark:bg-on-primary-fixed/50 px-2 py-0.5 text-[10px] font-black text-primary dark:text-primary-fixed-dim uppercase tracking-tighter">
-          {contract.payment_frequency}
+          {contract.payment_frequency === 'one_time' ? 'One Time' : 
+           contract.payment_frequency === 'milestone' ? 'Milestone' : 'Monthly'}
         </span>
       </div>
     </div>

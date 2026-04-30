@@ -61,7 +61,7 @@ export function CreateContractView({ backTo, afterSubmitTo }: CreateContractView
         workerInviteEmail: workerEmail.trim(),
       })
       const result = await generateContractDraft(contract.id)
-      setGeneratedMarkdown(`Contract draft v${result.version_no} generated.\nHash: ${result.body_hash.slice(0, 16)}...`)
+      setGeneratedMarkdown(`Contract draft successfully generated.`)
       setActiveTab('preview')
       setTimeout(() => navigate(afterSubmitTo), 1800)
     } catch (err: unknown) {

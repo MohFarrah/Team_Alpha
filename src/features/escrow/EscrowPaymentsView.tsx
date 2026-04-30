@@ -42,7 +42,7 @@ function fmtDate(iso: string) {
   })
 }
 
-// ─── Status Badge ────────────────────────────────────────────────────────────
+// ─── Status Badges ──────────────────────────────────────────────────────────
 
 type PaymentStatus = 'released' | 'processing' | 'pending' | 'failed' | 'reversed'
 
@@ -99,15 +99,15 @@ function StatCard({
   label: string; value: string | number; sub: string; icon: string; iconClass: string; loading?: boolean
 }) {
   return (
-    <div className="cursor-default rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-container/50">
+    <div className="group cursor-default rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-3 flex justify-between">
         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</span>
-        <span className={`material-symbols-outlined ${iconClass}`}>{icon}</span>
+        <span className={`material-symbols-outlined transition-transform group-hover:scale-110 ${iconClass}`}>{icon}</span>
       </div>
       {loading ? (
         <div className="h-8 w-28 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700" />
       ) : (
-        <p className="text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">{value}</p>
+        <p className="text-2xl font-black text-slate-900 dark:text-white sm:text-3xl tabular-nums">{value}</p>
       )}
       <p className="mt-1 text-[11px] font-bold text-slate-400 dark:text-slate-500">{sub}</p>
     </div>
@@ -157,30 +157,24 @@ function ReleaseModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-200 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-        {/* Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-black text-slate-900 dark:text-white">Release Payment</h3>
             <p className="text-xs font-medium text-slate-400 mt-0.5 truncate max-w-[260px]">{contract.title}</p>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
-          >
-            <span className="material-icons text-xl leading-none">close</span>
+          <button onClick={onClose} className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white">
+            <span className="material-icons text-xl">close</span>
           </button>
         </div>
 
-        {/* Escrow Balance Info */}
         <div className="mb-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-4">
           <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Available in Escrow</p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white tabular-nums">
             {fmt(contract.escrow_balance, contract.currency)}
           </p>
           <p className="mt-1 text-[11px] font-medium text-slate-400">A 1% platform fee applies to the released amount.</p>
         </div>
 
-        {/* Amount Input */}
         <div className="mb-4 space-y-1.5">
           <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
             Release Amount ({contract.currency})
@@ -195,35 +189,28 @@ function ReleaseModal({
               value={amount}
               onChange={(e) => { setAmount(e.target.value); setError(null) }}
               placeholder="0.00"
-              className="w-full rounded-2xl border-2 border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 pl-8 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all"
+              className="w-full rounded-2xl border-2 border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 pl-8 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-primary transition-all"
             />
           </div>
-          <button
-            type="button"
-            onClick={() => setAmount((maxAmount).toFixed(2))}
-            className="text-[11px] font-bold text-primary dark:text-primary-fixed-dim hover:underline"
-          >
+          <button type="button" onClick={() => setAmount((maxAmount).toFixed(2))} className="text-[11px] font-bold text-primary hover:underline">
             Use full balance
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 p-3 text-xs font-bold text-red-600 dark:text-red-400">
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-600 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
             {error}
           </div>
         )}
 
         <div className="flex gap-3">
-          <button
-            onClick={onClose}
-            className="flex-1 rounded-2xl border-2 border-slate-200 dark:border-slate-700 py-3 text-sm font-black text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
+          <button onClick={onClose} className="flex-1 rounded-2xl border-2 border-slate-200 dark:border-slate-700 py-3 text-sm font-black text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
             Cancel
           </button>
           <button
             onClick={handleRelease}
             disabled={releasing || !amount}
-            className="flex-1 rounded-2xl bg-primary py-3 text-sm font-black text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover disabled:opacity-50 active:scale-95"
+            className="flex-1 rounded-2xl bg-primary py-3 text-sm font-black text-white shadow-lg shadow-primary/20 hover:bg-primary-hover disabled:opacity-50 transition-all active:scale-95"
           >
             {releasing ? 'Releasing…' : 'Confirm Release'}
           </button>
@@ -240,8 +227,7 @@ type Props = { backTo?: string; backLabel?: string }
 export function EscrowPaymentsView({ backTo = '/desktop/dashboard/employer', backLabel = 'Back to dashboard' }: Props) {
   const [contracts, setContracts] = useState<ContractRow[]>([])
   const [payments, setPayments] = useState<PaymentRow[]>([])
-  const [totalEscrow, setTotalEscrow] = useState(0)
-  const [escrowCurrency, setEscrowCurrency] = useState('USD')
+  const [totalEscrowByCurrency, setTotalEscrowByCurrency] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [releaseTarget, setReleaseTarget] = useState<ContractRow | null>(null)
@@ -250,31 +236,30 @@ export function EscrowPaymentsView({ backTo = '/desktop/dashboard/employer', bac
     setLoading(true)
     setError(null)
     try {
-      // Get the current user first
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated. Please sign in again.')
 
-      // Simple contracts query — no joins to avoid PostgREST FK-path ambiguity
       const [{ data: contractList, error: contractErr }, balances] = await Promise.all([
         supabase
           .from('contracts')
           .select('id, title, currency, status, worker_invite_email')
           .eq('employer_id', user.id)
           .order('created_at', { ascending: false }),
-        getMyBalances().catch(() => [] as Awaited<ReturnType<typeof getMyBalances>>),
+        getMyBalances()
       ])
 
       if (contractErr) throw contractErr
 
-      // Build a map of contract_id → escrow balance
       const escrowMap: Record<string, number> = {}
-      for (const b of balances ?? []) {
+      for (const b of (balances ?? [])) {
         if (b.type === 'contract_escrow' && b.contract_id) {
           escrowMap[b.contract_id] = (escrowMap[b.contract_id] ?? 0) + Number(b.balance_minor ?? 0)
         }
       }
 
-      const rows: ContractRow[] = (contractList ?? []).map((c) => ({
+      const rows: ContractRow[] = (contractList ?? [])
+  .filter((c) => c.status !== 'cancelled' && c.status !== 'draft')  // ← إخفاء الملغاة والمسودة
+  .map((c) => ({
         id: c.id,
         title: c.title,
         currency: c.currency ?? 'USD',
@@ -284,16 +269,20 @@ export function EscrowPaymentsView({ backTo = '/desktop/dashboard/employer', bac
       }))
 
       setContracts(rows)
-      const total = rows.reduce((s, r) => s + r.escrow_balance, 0)
-      setTotalEscrow(total)
-      if (rows[0]?.currency) setEscrowCurrency(rows[0].currency)
 
-      // Fetch payments for all contracts in parallel; swallow per-contract errors
+      // حساب الإجمالي حسب العملة
+      const totalByCurrency: Record<string, number> = {}
+      for (const row of rows) {
+        const currency = row.currency
+        totalByCurrency[currency] = (totalByCurrency[currency] || 0) + row.escrow_balance
+      }
+      setTotalEscrowByCurrency(totalByCurrency)
+
       if (rows.length > 0) {
         const allPay = await Promise.all(
-          rows.map((r) => getContractPayments(r.id).catch(() => [] as PaymentRow[]))
+          rows.map((r) => getContractPayments(r.id).catch(() => []))
         )
-        setPayments(allPay.flat())
+        setPayments(allPay.flat().sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()))
       } else {
         setPayments([])
       }
@@ -307,35 +296,32 @@ export function EscrowPaymentsView({ backTo = '/desktop/dashboard/employer', bac
   useEffect(() => { loadData() }, [loadData])
 
   const activeContracts = contracts.filter((c) => c.status === 'active')
+
   const releasedPayments = payments.filter((p) => p.status === 'released')
+  
+
+  // الحصول على قائمة العملات الموجودة
+  const currencies = Object.keys(totalEscrowByCurrency).sort()
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 p-4 lg:p-8 animate-in fade-in duration-700">
-
+      
       {/* Back link */}
-      <Link
-        to={backTo}
-        className="inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-primary-hover dark:text-primary-fixed-dim"
-      >
-        <span className="material-icons text-base leading-none">arrow_back</span>
+      <Link to={backTo} className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-hover transition-colors">
+        <span className="material-icons text-base">arrow_back</span>
         {backLabel}
       </Link>
 
       {/* Page header */}
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
         <div className="space-y-1">
-          <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white uppercase">
-            Payments Center
-          </h2>
-          <p className="font-medium text-slate-500 dark:text-slate-400">
-            Manage escrow accounts and release funds to your global team
-          </p>
+          <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white uppercase">Payments Center</h2>
+          <p className="font-medium text-slate-500 dark:text-slate-400">Manage escrow accounts and release funds to your global team</p>
         </div>
         <button
-          type="button"
           onClick={loadData}
           disabled={loading}
-          className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 shadow-sm transition-all hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 disabled:opacity-50"
+          className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-2.5 text-sm font-bold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 disabled:opacity-50"
         >
           <span className={`material-symbols-outlined text-lg text-slate-400 ${loading ? 'animate-spin' : ''}`}>refresh</span>
           {loading ? 'Loading…' : 'Refresh'}
@@ -344,155 +330,137 @@ export function EscrowPaymentsView({ backTo = '/desktop/dashboard/employer', bac
 
       {/* Error banner */}
       {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20 p-4">
+        <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20">
           <span className="material-icons text-lg text-red-500 mt-0.5">error_outline</span>
           <div>
             <p className="text-sm font-bold text-red-700 dark:text-red-400">Failed to load data</p>
-            <p className="text-xs font-medium text-red-500 dark:text-red-500 mt-0.5">{error}</p>
+            <p className="text-xs font-medium text-red-500 mt-0.5">{error}</p>
           </div>
         </div>
       )}
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard
-          label="Total in Escrow"
-          value={fmt(totalEscrow, escrowCurrency)}
-          sub={`Across ${contracts.length} contract(s)`}
-          icon="account_balance_wallet"
-          iconClass="text-primary dark:text-primary-fixed-dim"
-          loading={loading}
-        />
-        <StatCard
-          label="Active Contracts"
-          value={activeContracts.length}
-          sub={`${contracts.filter(c => c.status === 'pending_worker').length} pending acceptance`}
-          icon="description"
-          iconClass="text-emerald-500 dark:text-emerald-400"
-          loading={loading}
-        />
-        <StatCard
-          label="Payments Released"
-          value={releasedPayments.length}
-          sub={releasedPayments.length > 0 ? `Latest: ${fmtDate(releasedPayments[0].created_at)}` : 'None yet'}
-          icon="check_circle"
-          iconClass="text-sky-500 dark:text-sky-400"
-          loading={loading}
-        />
+      {/* Stat cards - مقسم حسب العملة */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {loading ? (
+          [1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+          ))
+        ) : (
+          <>
+            {currencies.map((currency) => {
+              let icon = 'attach_money'
+              let iconClass = 'text-green-500'
+              let label = `${currency} Escrow`
+              
+              if (currency === 'ILS') {
+                icon = 'currency_exchange'
+                iconClass = 'text-blue-500'
+                label = 'ILS Escrow'
+              } else if (currency === 'EGP') {
+                icon = 'payments'
+                iconClass = 'text-amber-500'
+                label = 'EGP Escrow'
+              } else if (currency === 'USD') {
+                icon = 'attach_money'
+                iconClass = 'text-green-500'
+                label = 'USD Escrow'
+              }
+              
+              return (
+                <StatCard
+                  key={currency}
+                  label={label}
+                  value={fmt(totalEscrowByCurrency[currency], currency)}
+                  sub={`Across ${contracts.filter(c => c.currency === currency).length} contract(s)`}
+                  icon={icon}
+                  iconClass={iconClass}
+                  loading={loading}
+                />
+              )
+            })}
+            
+            {/* بطاقة إضافية لعدد العقود النشطة */}
+            <StatCard
+              label="Active Contracts"
+              value={activeContracts.length}
+              sub={`${contracts.filter(c => c.status === 'pending_worker').length} pending acceptance`}
+              icon="description"
+              iconClass="text-emerald-500"
+              loading={loading}
+            />
+            
+            {/* بطاقة إضافية للمدفوعات المنطلقة */}
+            <StatCard
+              label="Payments Released"
+              value={releasedPayments.length}
+              sub={releasedPayments.length > 0 ? `Latest: ${fmtDate(releasedPayments[0].created_at)}` : 'None yet'}
+              icon="check_circle"
+              iconClass="text-sky-500"
+              loading={loading}
+            />
+          </>
+        )}
       </div>
 
       {/* ── Escrow Accounts ─────────────────────────────────────────────────── */}
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
-        {/* Section header */}
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-6 py-4">
           <div className="space-y-0.5">
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Escrow Accounts</p>
             <p className="text-sm font-black text-slate-900 dark:text-white">Active contracts with held funds</p>
           </div>
-          {activeContracts.length > 0 && (
-            <span className="rounded-full bg-primary/10 dark:bg-primary/20 px-3 py-1 text-xs font-black text-primary dark:text-primary-fixed-dim">
-              {activeContracts.length} active
-            </span>
-          )}
         </div>
 
         {loading ? (
           <div className="space-y-3 p-6">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-16 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
-            ))}
+            {[1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />)}
           </div>
         ) : contracts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center text-slate-400 dark:text-slate-500">
+          <div className="py-16 text-center text-slate-400">
             <span className="material-icons mb-3 text-4xl opacity-40">account_balance</span>
             <p className="text-sm font-bold">No contracts yet</p>
-            <p className="mt-1 text-xs font-medium">Create a contract and fund escrow to get started.</p>
           </div>
         ) : (
-          <>
-            {/* Mobile: cards */}
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
-              {contracts.map((c) => (
-                <li key={c.id} className="p-4">
-                  <div className="mb-2 flex items-start justify-between gap-2">
-                    <p className="font-black text-sm text-slate-900 dark:text-white leading-snug">{c.title}</p>
-                    <ContractStatusBadge status={c.status} />
-                  </div>
-                  <p className="text-xs font-medium text-slate-400 mb-3">
-                    {c.worker_invite_email ?? 'Worker pending'}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">In Escrow</p>
-                      <p className="text-base font-black text-slate-900 dark:text-white">{fmt(c.escrow_balance, c.currency)}</p>
-                    </div>
-                    {c.status === 'active' && c.escrow_balance > 0 && (
-                      <button
-                        onClick={() => setReleaseTarget(c)}
-                        className="rounded-xl bg-primary px-4 py-2 text-xs font-black text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover active:scale-95"
-                      >
-                        Release
-                      </button>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            {/* Desktop: table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
-                    {['Contract', 'Worker', 'Status', 'Escrow Balance', ''].map((h) => (
-                      <th
-                        key={h}
-                        className="px-6 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400"
-                      >
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
-                  {contracts.map((c) => (
-                    <tr key={c.id} className="group bg-white dark:bg-slate-900 transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
-                      <td className="max-w-[16rem] px-6 py-4">
-                        <p className="line-clamp-2 text-sm font-black text-slate-900 dark:text-white">{c.title}</p>
-                        <p className="text-[11px] font-medium text-slate-400 mt-0.5">ID: {c.id.slice(0, 8).toUpperCase()}</p>
-                      </td>
-                      <td className="px-6 py-4">
-                        <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-                          {c.worker_invite_email ?? <span className="italic text-slate-400">Pending</span>}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4">
-                        <ContractStatusBadge status={c.status} />
-                      </td>
-                      <td className="px-6 py-4">
-                        <p className="text-sm font-black text-slate-900 dark:text-white tabular-nums">
-                          {fmt(c.escrow_balance, c.currency)}
-                        </p>
-                        {c.escrow_balance === 0 && (
-                          <p className="text-[10px] font-medium text-slate-400 mt-0.5">Not funded</p>
-                        )}
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        {c.status === 'active' && c.escrow_balance > 0 && (
-                          <button
-                            onClick={() => setReleaseTarget(c)}
-                            className="rounded-xl bg-primary/10 dark:bg-primary/20 px-4 py-1.5 text-xs font-black text-primary dark:text-primary-fixed-dim transition-all hover:bg-primary hover:text-white active:scale-95"
-                          >
-                            Release
-                          </button>
-                        )}
-                      </td>
-                    </tr>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                  {['Contract', 'Worker', 'Status', 'Escrow Balance', ''].map((h) => (
+                    <th key={h} className="px-6 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">{h}</th>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                {contracts.map((c) => (
+                  <tr key={c.id} className="group bg-white dark:bg-slate-900 transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                    <td className="px-6 py-4">
+                      <p className="line-clamp-2 text-sm font-black text-slate-900 dark:text-white">{c.title}</p>
+                      <p className="text-[11px] font-medium text-slate-400 mt-0.5">ID: {c.id.slice(0, 8).toUpperCase()}</p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                        {c.worker_invite_email ?? <span className="italic text-slate-400">Pending</span>}
+                      </p>
+                    </td>
+                    <td className="px-6 py-4"><ContractStatusBadge status={c.status} /></td>
+                    <td className="px-6 py-4">
+                      <p className="text-sm font-black text-slate-900 dark:text-white tabular-nums">{fmt(c.escrow_balance, c.currency)}</p>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      {(c.status === 'active' || c.status === 'pending_worker') && c.escrow_balance > 0 && (
+                        <button
+                          onClick={() => setReleaseTarget(c)}
+                          className="rounded-xl bg-primary/10 px-4 py-1.5 text-xs font-black text-primary hover:bg-primary hover:text-white transition-all active:scale-95"
+                        >
+                          Release
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
@@ -503,85 +471,47 @@ export function EscrowPaymentsView({ backTo = '/desktop/dashboard/employer', bac
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Payment History</p>
             <p className="text-sm font-black text-slate-900 dark:text-white">Released payments across all contracts</p>
           </div>
-          {payments.length > 0 && (
-            <span className="text-xs font-bold text-slate-400">{payments.length} record(s)</span>
-          )}
         </div>
 
         {loading ? (
           <div className="space-y-3 p-6">
-            {[1, 2].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
-            ))}
+            {[1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />)}
           </div>
         ) : payments.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center text-slate-400 dark:text-slate-500">
+          <div className="py-16 text-center text-slate-400">
             <span className="material-icons mb-3 text-4xl opacity-40">receipt_long</span>
             <p className="text-sm font-bold">No payments released yet</p>
-            <p className="mt-1 text-xs font-medium">Released payments will appear here.</p>
           </div>
         ) : (
-          <>
-            {/* Mobile: cards */}
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
-              {payments.map((p) => (
-                <li key={p.id} className="p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <p className="text-sm font-black text-slate-900 dark:text-white tabular-nums">
-                        {fmt(p.amount_minor, p.currency)}
-                      </p>
-                      <p className="text-[11px] font-medium text-slate-400">{fmtDate(p.created_at)}</p>
-                    </div>
-                    <PayStatusBadge status={p.status} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            {/* Desktop: table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
-                    {['Date', 'Contract', 'Amount', 'Status', 'Released At'].map((h) => (
-                      <th key={h} className="px-6 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
-                  {payments.map((p) => {
-                    const contract = contracts.find((c) => c.id === p.contract_id)
-                    return (
-                      <tr key={p.id} className="bg-white dark:bg-slate-900 transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
-                        <td className="px-6 py-4">
-                          <p className="text-sm font-bold text-slate-900 dark:text-white">{fmtDate(p.created_at)}</p>
-                        </td>
-                        <td className="max-w-[14rem] px-6 py-4">
-                          <p className="line-clamp-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
-                            {contract?.title ?? p.contract_id.slice(0, 8).toUpperCase()}
-                          </p>
-                        </td>
-                        <td className="px-6 py-4">
-                          <p className="text-sm font-black text-slate-900 dark:text-white tabular-nums">
-                            {fmt(p.amount_minor, p.currency)}
-                          </p>
-                        </td>
-                        <td className="px-6 py-4">
-                          <PayStatusBadge status={p.status} />
-                        </td>
-                        <td className="px-6 py-4">
-                          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                            {p.released_at ? fmtDate(p.released_at) : '—'}
-                          </p>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead>
+                <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                  {['Date', 'Contract', 'Amount', 'Status', 'Released At'].map((h) => (
+                    <th key={h} className="px-6 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                {payments.map((p) => {
+                  const contract = contracts.find((c) => c.id === p.contract_id)
+                  return (
+                    <tr key={p.id} className="bg-white dark:bg-slate-900 transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                      <td className="px-6 py-4 text-sm font-bold text-slate-900 dark:text-white">{fmtDate(p.created_at)}</td>
+                      <td className="px-6 py-4">
+                        <p className="line-clamp-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
+                          {contract?.title ?? p.contract_id.slice(0, 8).toUpperCase()}
+                        </p>
+                      </td>
+                      <td className="px-6 py-4 text-sm font-black text-slate-900 dark:text-white tabular-nums">{fmt(p.amount_minor, p.currency)}</td>
+                      <td className="px-6 py-4"><PayStatusBadge status={p.status} /></td>
+                      <td className="px-6 py-4 text-sm font-medium text-slate-500">{p.released_at ? fmtDate(p.released_at) : '—'}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
@@ -597,5 +527,4 @@ export function EscrowPaymentsView({ backTo = '/desktop/dashboard/employer', bac
   )
 }
 
-// Alias kept for backwards-compat with existing page imports
 export const EscrowPaymentsDashboard = EscrowPaymentsView
