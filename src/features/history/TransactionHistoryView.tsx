@@ -1,7 +1,8 @@
 ﻿import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { getMyTransactions } from '../../lib/services/escrow';
 
-// --- Types & Data ---
+// --- Types ---
 type TxStatus = 'Completed' | 'Processing' | 'Failed' | 'Pending';
 type TxRow = {
   id: string;
@@ -15,14 +16,43 @@ type TxRow = {
   amountRaw: number;
 };
 
-const INITIAL_ROWS: TxRow[] = [
-  { id: 'TRN-9921-X', date: 'Oct 24, 2023', time: '14:32 UTC', typeLabel: 'Invoice Payment', payeePrimary: 'Nova Digital Ltd.', payeeSecondary: 'ID: TRN-9921-X', status: 'Completed', amount: '$12,450.00', amountRaw: 12450 },
-  { id: 'TRN-4421-W', date: 'Oct 23, 2023', time: '09:15 UTC', typeLabel: 'Withdrawal', payeePrimary: 'Internal Wallet', payeeSecondary: 'to Chase *4421', status: 'Processing', amount: '$4,200.00', amountRaw: 4200 },
-  { id: 'TRN-8812-Y', date: 'Oct 22, 2023', time: '18:45 UTC', typeLabel: 'Contract Fee', payeePrimary: 'Marcus Wright', payeeSecondary: 'ID: TRN-8812-Y', status: 'Completed', amount: '$850.00', amountRaw: 850 },
-  { id: 'TRN-7734-P', date: 'Oct 21, 2023', time: '11:02 UTC', typeLabel: 'Invoice Payment', payeePrimary: 'Zenith Solutions', payeeSecondary: 'ID: TRN-7734-P', status: 'Failed', amount: '$2,900.00', amountRaw: 2900 },
-  { id: 'TRN-1123-Z', date: 'Oct 20, 2023', time: '15:55 UTC', typeLabel: 'Invoice Payment', payeePrimary: 'Alpha Systems', payeeSecondary: 'ID: TRN-1123-Z', status: 'Pending', amount: '$18,200.00', amountRaw: 18200 },
-  { id: 'TRN-2233-A', date: 'Oct 19, 2023', time: '10:00 UTC', typeLabel: 'Withdrawal', payeePrimary: 'Binance', payeeSecondary: 'Crypto Exit', status: 'Completed', amount: '$5,000.00', amountRaw: 5000 },
-];
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  escrow_fund: 'Escrow Funding',
+  payment_release: 'Payment Release',
+  withdrawal_hold: 'Withdrawal',
+  withdrawal_settle: 'Withdrawal Settled',
+  platform_fee: 'Platform Fee',
+};
+
+function mapLedgerTx(txs: Awaited<ReturnType<typeof getMyTransactions>>): TxRow[] {
+  return (txs ?? []).map((tx) => {
+    const dt = new Date(tx.created_at ?? Date.now());
+    const date = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const time = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC';
+    const entries: { direction: string; amount_minor: number; currency: string }[] =
+      Array.isArray(tx.ledger_entries) ? tx.ledger_entries as { direction: string; amount_minor: number; currency: string }[] : [];
+    const debit = entries.find((e) => e.direction === 'D');
+    const amountMinor = debit?.amount_minor ?? 0;
+    const currency = debit?.currency ?? 'USD';
+    const amountRaw = amountMinor / 100;
+    const amount = new Intl.NumberFormat('en-US', {
+      style: 'currency', currency, minimumFractionDigits: 2,
+    }).format(amountRaw);
+    const label = EVENT_TYPE_LABELS[tx.event_type ?? ''] ?? (tx.event_type ?? 'Transaction');
+    const shortId = tx.id ? tx.id.slice(0, 8).toUpperCase() : '—';
+    return {
+      id: shortId,
+      date,
+      time,
+      typeLabel: label,
+      payeePrimary: tx.notes ?? label,
+      payeeSecondary: `ID: ${shortId}`,
+      status: 'Completed' as TxStatus,
+      amount,
+      amountRaw,
+    };
+  });
+}
 
 // --- Sub-Components ---
 function StatusBadge({ status }: { status: TxStatus }) {
@@ -50,7 +80,15 @@ export function TransactionHistoryView({
   backLabel = 'Back to payments',
 }: TransactionHistoryViewProps) {
   // State
-  const [allRows, setAllRows] = useState<TxRow[]>(INITIAL_ROWS);
+  const [allRows, setAllRows] = useState<TxRow[]>([]);
+  const [txLoading, setTxLoading] = useState(true);
+
+  useEffect(() => {
+    getMyTransactions()
+      .then((data) => setAllRows(mapLedgerTx(data)))
+      .catch(() => setAllRows([]))
+      .finally(() => setTxLoading(false));
+  }, []);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newPayment, setNewPayment] = useState({ payee: '', amount: '', type: 'Invoice Payment' });
   
@@ -160,27 +198,27 @@ export function TransactionHistoryView({
         </div>
       </div>
 
-      {/* Summary cards — directly under Export / New Payment */}
+      {/* Summary cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
           {
-            label: 'Monthly Volume',
-            val: '$248,590.00',
-            sub: '+12.5% from last month',
+            label: 'Total Volume',
+            val: txLoading ? '—' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(allRows.reduce((s, r) => s + r.amountRaw, 0)),
+            sub: `${allRows.length} transaction(s)`,
             iconClass: 'text-emerald-500 dark:text-emerald-400',
             icon: 'trending_up',
           },
           {
-            label: 'Pending Approval',
-            val: '14',
-            sub: 'Totaling $42,100.00',
+            label: 'Pending',
+            val: txLoading ? '—' : String(allRows.filter((r) => r.status === 'Pending').length),
+            sub: 'Awaiting confirmation',
             iconClass: 'text-amber-500 dark:text-amber-400',
             icon: 'schedule',
           },
           {
-            label: 'System Health',
-            val: 'Active',
-            sub: 'All nodes operational',
+            label: 'Completed',
+            val: txLoading ? '—' : String(allRows.filter((r) => r.status === 'Completed').length),
+            sub: 'Successfully settled',
             iconClass: 'text-sky-500 dark:text-sky-400',
             icon: 'check_circle',
           },
@@ -251,10 +289,15 @@ export function TransactionHistoryView({
         </div>
       </div>
 
-      {/* History list — mobile: stacked cards (no horizontal scroll); md+: table */}
+      {/* History list */}
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        {txLoading && (
+          <div className="space-y-2 p-4 md:hidden">
+            {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />)}
+          </div>
+        )}
         <ul className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
-          {paginatedRows.length > 0 ? (
+          {!txLoading && paginatedRows.length > 0 ? (
             paginatedRows.map((row) => (
               <li key={row.id} className="bg-white p-4 dark:bg-slate-900">
                 <div className="flex items-start gap-3">

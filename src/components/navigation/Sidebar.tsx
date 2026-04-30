@@ -1,6 +1,7 @@
 ﻿import { Link, useLocation } from 'react-router-dom'
 
 import { GLOBAL_WORK_WORDMARK_CLASS } from './GlobalTopNav'
+import { useProfile, getInitials } from '../../lib/context/ProfileContext'
 
 export type NavRole = 'employer' | 'worker'
 
@@ -84,6 +85,9 @@ function MobileBottomNav({ role }: { role: NavRole }) {
 export function Sidebar({ role }: { role: NavRole }) {
   const location = useLocation()
   const items = role === 'employer' ? employerItems : workerItems
+  const { profile } = useProfile()
+  const displayName = profile?.display_name || profile?.full_name || (role === 'employer' ? 'Employer' : 'Worker')
+  const initials = getInitials(profile?.full_name || profile?.display_name)
 
   return (
     <>
@@ -129,19 +133,27 @@ export function Sidebar({ role }: { role: NavRole }) {
         {/* User Info Card in Desktop Sidebar - Bottom */}
         <div className="mt-auto pt-4 border-t border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3 p-3 bg-white dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all hover:shadow-md">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-inner">
-              {role[0].toUpperCase()}
-            </div>
+            {profile?.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={displayName}
+                className="w-10 h-10 rounded-full object-cover shadow-inner"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-inner">
+                {initials}
+              </div>
+            )}
             <div className="flex-1 min-w-0">
               <p className="text-[9px] font-black uppercase tracking-wider text-blue-500 dark:text-blue-400">
-                Access Level
-              </p>
-              <p className="text-sm font-bold truncate text-slate-900 dark:text-white capitalize">
-                {role}
-              </p>
-              <p className="text-[9px] text-slate-400 dark:text-slate-500">
                 {role === 'employer' ? 'Enterprise' : 'Freelancer'}
               </p>
+              <p className="text-sm font-bold truncate text-slate-900 dark:text-white">
+                {displayName}
+              </p>
+              {profile?.email && (
+                <p className="text-[9px] text-slate-400 dark:text-slate-500 truncate">{profile.email}</p>
+              )}
             </div>
             <div className="w-7 h-7 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
               <span className="material-icons text-blue-500 text-xs">verified</span>

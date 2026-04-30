@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { AppLayout } from './components/layout/AppLayout'
+import { ProfileProvider } from './lib/context/ProfileContext'
 
 import { DesktopAuthenticationPage } from './pages/desktop/AuthenticationPage'
 import { DesktopRegisterPage } from './pages/desktop/RegisterPage'
@@ -48,6 +49,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ProfileProvider>
       <div className="min-h-screen bg-slate-50 dark:bg-[#0B0E14] text-slate-900 dark:text-slate-100 transition-colors duration-300">
         <Routes>
           <Route path="/" element={<PublicLandingPage {...themeProps} />} />
@@ -178,6 +180,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
+      </ProfileProvider>
     </BrowserRouter>
   )
 }
