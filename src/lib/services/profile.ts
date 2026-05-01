@@ -25,16 +25,47 @@ export async function getCounterpartyProfile(userId: string) {
   return data
 }
 
-/** List workers linked to employer's contracts. */
+/** List workers linked to employer's contracts (deduplicated by worker_id). */
 export async function getMyWorkers() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
-  const { data } = await supabase
+
+  const { data: contracts } = await supabase
     .from('contracts')
-    .select('worker_id, profiles!contracts_worker_id_fkey(id, full_name, display_name, email, avatar_url), status, job_role')
+    .select('worker_id, status, job_role')
     .eq('employer_id', user.id)
     .not('worker_id', 'is', null)
-  return data ?? []
+
+  if (!contracts || contracts.length === 0) return []
+
+  // Deduplicate by worker_id, keeping the most "active" contract status
+  const workerMap = new Map<string, { worker_id: string; status: string; job_role: string | null }>()
+  for (const c of contracts) {
+    if (!c.worker_id) continue
+    const existing = workerMap.get(c.worker_id)
+    if (!existing || c.status === 'active') {
+      workerMap.set(c.worker_id, { worker_id: c.worker_id, status: c.status ?? 'pending_worker', job_role: c.job_role })
+    }
+  }
+
+  const uniqueWorkerIds = Array.from(workerMap.keys())
+  if (uniqueWorkerIds.length === 0) return []
+
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, display_name, email, avatar_url')
+    .in('id', uniqueWorkerIds)
+
+  return uniqueWorkerIds.map((wid) => {
+    const contract = workerMap.get(wid)!
+    const profile = (profiles ?? []).find((p) => p.id === wid) ?? null
+    return {
+      worker_id: wid,
+      profiles: profile,
+      status: contract.status,
+      job_role: contract.job_role,
+    }
+  })
 }
 
 /** Remove a worker (disconnect from all contracts) - لا يحذف المستخدم، فقط يفصل علاقته بالعقود */

@@ -570,7 +570,7 @@ function PaymentMethodsSection() {
   const startEdit = (m: PayoutMethod) => {
     setEditingId(m.id);
     setDraft({
-      bankName: (m.metadata as { bank_name?: string } | null)?.bank_name ?? "",
+      bankName: m.bank_name ?? "",
       routingOrIban: "",
       lastFour: m.last_four ?? "",
       accountLabel: m.label ?? "",

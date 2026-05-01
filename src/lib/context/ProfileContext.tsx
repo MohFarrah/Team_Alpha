@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 
+import { supabase } from '../supabase/client'
 import { getMyProfile, type Profile } from '../services/auth'
 
 type ProfileCtx = {
@@ -26,7 +27,21 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Initial load
   useEffect(() => { refetch() }, [refetch])
+
+  // Re-fetch profile whenever the Supabase auth session changes (login / logout / token refresh)
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        refetch()
+      } else if (event === 'SIGNED_OUT') {
+        setProfile(null)
+        setLoading(false)
+      }
+    })
+    return () => subscription.unsubscribe()
+  }, [refetch])
 
   return (
     <ProfileContext.Provider value={{ profile, loading, refetch }}>

@@ -49,9 +49,9 @@ const KIND_ICONS: Record<string, string> = {
 
 export function WithdrawFundsView() {
   const [balanceMinor, setBalanceMinor] = useState(0)
-  const [walletCurrency, setWalletCurrency] = useState('USD')
+  const [walletCurrency] = useState('USD')
   const [fxRate, setFxRate] = useState<number | null>(null)
-  const [quoteCurrency, setQuoteCurrency] = useState('EGP')
+  const [quoteCurrency] = useState('EGP')
   const [methods, setMethods] = useState<PayoutMethod[]>([])
   const [selectedMethodId, setSelectedMethodId] = useState<string | null>(null)
   const [amount, setAmount] = useState('')

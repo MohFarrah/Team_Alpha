@@ -40,12 +40,14 @@ function mapLedgerTx(txs: Awaited<ReturnType<typeof getMyTransactions>>): TxRow[
     }).format(amountRaw);
     const label = EVENT_TYPE_LABELS[tx.event_type ?? ''] ?? (tx.event_type ?? 'Transaction');
     const shortId = tx.id ? tx.id.slice(0, 8).toUpperCase() : '—';
+    const meta = tx.metadata as { notes?: string } | null | undefined
+    const notes = meta?.notes?.trim()
     return {
       id: shortId,
       date,
       time,
       typeLabel: label,
-      payeePrimary: tx.notes ?? label,
+      payeePrimary: notes || label,
       payeeSecondary: `ID: ${shortId}`,
       status: 'Completed' as TxStatus,
       amount,

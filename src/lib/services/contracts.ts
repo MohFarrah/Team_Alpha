@@ -237,24 +237,6 @@ export async function updateDraftContract(
   return data
 }
 
-// ─── GET BALANCE ──────────────────────────────────────────────────────────────
-
-export async function getContractEscrowBalance(contractId: string) {
-  try {
-    const { data } = await supabase
-      .from('account_balances')
-      .select('balance_minor')
-      .eq('contract_id', contractId)
-      .eq('type', 'contract_escrow')
-      .maybeSingle()
-    
-    return data?.balance_minor ?? 0
-  } catch (error) {
-    console.warn('Could not fetch escrow balance:', error)
-    return 0
-  }
-}
-
 // ─── ACTIVATE ─────────────────────────────────────────────────────────────────
 
 export async function activateContractStatus(contractId: string) {

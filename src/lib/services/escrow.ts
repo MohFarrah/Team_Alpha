@@ -27,7 +27,7 @@ export async function getContractEscrowBalance(contractId: string, currency: str
 /** Worker's spendable wallet balance for a currency. */
 /** Worker's spendable wallet balance for a currency. */
 /** Worker's spendable wallet balance for a currency. */
-export async function getWalletBalance(currency: string) {
+export async function getWalletBalance(_currency: string) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
@@ -126,17 +126,131 @@ export async function releasePayment(params: {
   contractId: string
   amountMinor: number
   milestoneId?: string
-}) {
-  return edgeCall<{
-    payment_id: string
-    ledger_tx_id: string
-    worker_amount_minor: number
-    fee_minor: number
-    new_escrow_balance_minor: number
-    new_worker_wallet_minor: number
-  }>('release_payment', {
-    contract_id: params.contractId,
-    amount_minor: params.amountMinor,
-    milestone_id: params.milestoneId,
-  })
+}): Promise<{
+  payment_id: string
+  ledger_tx_id: string
+  worker_amount_minor: number
+  fee_minor: number
+  new_escrow_balance_minor: number
+  new_worker_wallet_minor: number
+}> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Not authenticated')
+
+  // Fetch contract — only the employer can release payment
+  const { data: contract, error: contractErr } = await supabase
+    .from('contracts')
+    .select('worker_id, currency')
+    .eq('id', params.contractId)
+    .eq('employer_id', user.id)
+    .single()
+
+  if (contractErr || !contract) throw new Error('Contract not found or you are not the employer.')
+  if (!contract.worker_id) throw new Error('This contract has no assigned worker yet.')
+
+  const currency = contract.currency ?? 'USD'
+  const feeMinor = Math.round(params.amountMinor * 0.01) // 1% platform fee
+  const workerAmountMinor = params.amountMinor - feeMinor
+
+  // Get escrow account for this contract
+  const { data: escrowAccount, error: escrowAccErr } = await supabase
+    .from('accounts')
+    .select('id')
+    .eq('type', 'contract_escrow')
+    .eq('contract_id', params.contractId)
+    .maybeSingle()
+
+  if (escrowAccErr) throw escrowAccErr
+  if (!escrowAccount) throw new Error('No escrow account found for this contract.')
+
+  // Get or create worker wallet account
+  let { data: workerWallet } = await supabase
+    .from('accounts')
+    .select('id')
+    .eq('type', 'worker_wallet')
+    .eq('owner_user_id', contract.worker_id)
+    .maybeSingle()
+
+  if (!workerWallet) {
+    const { data: newWallet, error: walletErr } = await supabase
+      .from('accounts')
+      .insert({ type: 'worker_wallet', owner_user_id: contract.worker_id, currency })
+      .select('id')
+      .single()
+    if (walletErr || !newWallet) throw new Error('Failed to create worker wallet.')
+    workerWallet = newWallet
+  }
+
+  // Create ledger transaction
+  const { data: tx, error: txErr } = await supabase
+    .from('ledger_transactions')
+    .insert({
+      event_type: 'payment_release',
+      contract_id: params.contractId,
+      metadata: {
+        amount_minor: params.amountMinor,
+        fee_minor: feeMinor,
+        worker_amount_minor: workerAmountMinor,
+        currency,
+      },
+    })
+    .select('id')
+    .single()
+
+  if (txErr || !tx) throw new Error('Failed to create ledger transaction.')
+
+  // Debit the escrow account (release funds out of escrow)
+  const { error: escrowDebitErr } = await supabase
+    .from('ledger_entries')
+    .insert({
+      account_id: escrowAccount.id,
+      amount_minor: params.amountMinor,
+      currency,
+      direction: 'C', // 'C' reduces escrow balance (escrow was funded with 'D')
+      transaction_id: tx.id,
+    })
+  if (escrowDebitErr) throw new Error('Failed to debit escrow account.')
+
+  // Credit the worker wallet (net of fee)
+  const { error: walletCreditErr } = await supabase
+    .from('ledger_entries')
+    .insert({
+      account_id: workerWallet.id,
+      amount_minor: workerAmountMinor,
+      currency,
+      direction: 'C', // 'C' increases worker wallet balance
+      transaction_id: tx.id,
+    })
+  if (walletCreditErr) throw new Error('Failed to credit worker wallet.')
+
+  // Record the payment
+  const { data: payment, error: paymentErr } = await supabase
+    .from('payments')
+    .insert({
+      contract_id: params.contractId,
+      amount_minor: params.amountMinor,
+      currency,
+      status: 'released',
+      released_at: new Date().toISOString(),
+      milestone_id: params.milestoneId ?? null,
+      ledger_tx_id: tx.id,
+      initiated_by: user.id,
+    })
+    .select('id')
+    .single()
+
+  if (paymentErr || !payment) throw new Error('Failed to record payment.')
+
+  // Fetch updated balances to return
+  const newEscrowBalance = await getContractEscrowBalance(params.contractId, currency).catch(() => 0)
+  const newWorkerBalance = await getWalletBalance(currency).catch(() => 0)
+
+  return {
+    payment_id: payment.id,
+    ledger_tx_id: tx.id,
+    worker_amount_minor: workerAmountMinor,
+    fee_minor: feeMinor,
+    new_escrow_balance_minor: newEscrowBalance,
+    new_worker_wallet_minor: newWorkerBalance,
+  }
 }

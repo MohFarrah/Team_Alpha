@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
-import { AppLayout } from './components/layout/AppLayout'
+import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { ProfileProvider } from './lib/context/ProfileContext'
 
 import { DesktopAuthenticationPage } from './pages/desktop/AuthenticationPage'
@@ -20,6 +20,7 @@ import {
   DesktopWorkerTransactionHistoryPage,
 } from './pages/desktop/TransactionHistoryPage'
 import { DesktopWithdrawFundsPage } from './pages/desktop/WithdrawFundsPage'
+import { DesktopWorkerContractsPage } from './pages/desktop/WorkerContractsPage'
 import { DesktopWorkerDashboardPage } from './pages/desktop/WorkerDashboardPage'
 import { DesktopEmployerWorkerDetailPage } from './pages/desktop/EmployerWorkerDetailPage'
 import { DesktopEmployerWorkersPage } from './pages/desktop/EmployerWorkersPage'
@@ -56,9 +57,9 @@ export default function App() {
           <Route
             path="/profile"
             element={
-              <AppLayout device="desktop" role="worker">
+              <ProtectedRoute requiredRole="worker">
                 <ProfilePage {...themeProps} />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
 
@@ -68,106 +69,114 @@ export default function App() {
           <Route
             path="/desktop/dashboard/employer"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <DesktopEmployerDashboardPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/contracts/create"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <DesktopCreateContractPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/contracts"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <DesktopEmployerContractsPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/history"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <DesktopTransactionHistoryPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/payments/escrow"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <DesktopEscrowPaymentsPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/payments"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <DesktopEmployerPaymentsPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/profile"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <ProfilePage {...themeProps} />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/workers"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <DesktopEmployerWorkersPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/workers/:id"
             element={
-              <AppLayout device="desktop" role="employer">
+              <ProtectedRoute requiredRole="employer">
                 <DesktopEmployerWorkerDetailPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
 
           <Route
             path="/desktop/dashboard/worker"
             element={
-              <AppLayout device="desktop" role="worker">
+              <ProtectedRoute requiredRole="worker">
                 <DesktopWorkerDashboardPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/worker/history"
             element={
-              <AppLayout device="desktop" role="worker">
+              <ProtectedRoute requiredRole="worker">
                 <DesktopWorkerTransactionHistoryPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/worker/payments/escrow"
             element={
-              <AppLayout device="desktop" role="worker">
+              <ProtectedRoute requiredRole="worker">
                 <DesktopWorkerEscrowPaymentsPage />
-              </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/desktop/worker/contracts"
+            element={
+              <ProtectedRoute requiredRole="worker">
+                <DesktopWorkerContractsPage />
+              </ProtectedRoute>
             }
           />
           <Route
             path="/desktop/withdraw"
             element={
-              <AppLayout device="desktop" role="worker">
+              <ProtectedRoute requiredRole="worker">
                 <DesktopWithdrawFundsPage />
-              </AppLayout>
+              </ProtectedRoute>
             }
           />
 

@@ -31,7 +31,7 @@ const employerItems: NavItem[] = [
 const workerItems: NavItem[] = [
   { to: '/desktop/dashboard/worker', label: 'Dashboard', icon: 'dashboard' },
   { to: '/desktop/withdraw', label: 'Withdraw', icon: 'account_balance_wallet' },
-  { to: '/desktop/worker/payments/escrow', label: 'Payments Center', icon: 'verified' },
+  { to: '/desktop/worker/contracts', label: 'My Contracts', icon: 'description' },
   { to: '/profile', label: 'Profile', icon: 'person' },
 ]
 

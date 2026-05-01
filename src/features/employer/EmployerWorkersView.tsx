@@ -135,7 +135,7 @@ export function EmployerWorkersView() {
     setDeleteError(null)
   }
 
-  const handleDeleteError = (id: string, errorMsg: string) => {
+  const handleDeleteError = (_id: string, errorMsg: string) => {
     setDeleteError(`Failed to remove worker: ${errorMsg}`)
     setTimeout(() => setDeleteError(null), 5000)
   }
