@@ -25,9 +25,7 @@ export async function getContractEscrowBalance(contractId: string, currency: str
 }
 
 /** Worker's spendable wallet balance for a currency. */
-/** Worker's spendable wallet balance for a currency. */
-/** Worker's spendable wallet balance for a currency. */
-export async function getWalletBalance(_currency: string) {
+export async function getWalletBalance(currency: string) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
@@ -140,13 +138,33 @@ export async function releasePayment(params: {
   // Fetch contract — only the employer can release payment
   const { data: contract, error: contractErr } = await supabase
     .from('contracts')
-    .select('worker_id, currency')
+    .select('worker_id, currency, worker_invite_email')
     .eq('id', params.contractId)
     .eq('employer_id', user.id)
     .single()
 
   if (contractErr || !contract) throw new Error('Contract not found or you are not the employer.')
-  if (!contract.worker_id) throw new Error('This contract has no assigned worker yet.')
+  
+  // Check if worker exists, try to find by email if worker_id is null
+  let workerId = contract.worker_id
+  if (!workerId && contract.worker_invite_email) {
+    const { data: workerProfile } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('email', contract.worker_invite_email)
+      .maybeSingle()
+    
+    if (workerProfile) {
+      workerId = workerProfile.id
+      // Update contract with worker_id
+      await supabase
+        .from('contracts')
+        .update({ worker_id: workerId })
+        .eq('id', params.contractId)
+    }
+  }
+  
+  if (!workerId) throw new Error('This contract has no assigned worker yet. Please ask the worker to accept the contract invitation.')
 
   const currency = contract.currency ?? 'USD'
   const feeMinor = Math.round(params.amountMinor * 0.01) // 1% platform fee
@@ -168,13 +186,13 @@ export async function releasePayment(params: {
     .from('accounts')
     .select('id')
     .eq('type', 'worker_wallet')
-    .eq('owner_user_id', contract.worker_id)
+    .eq('owner_user_id', workerId)
     .maybeSingle()
 
   if (!workerWallet) {
     const { data: newWallet, error: walletErr } = await supabase
       .from('accounts')
-      .insert({ type: 'worker_wallet', owner_user_id: contract.worker_id, currency })
+      .insert({ type: 'worker_wallet', owner_user_id: workerId, currency })
       .select('id')
       .single()
     if (walletErr || !newWallet) throw new Error('Failed to create worker wallet.')
@@ -206,10 +224,10 @@ export async function releasePayment(params: {
       account_id: escrowAccount.id,
       amount_minor: params.amountMinor,
       currency,
-      direction: 'C', // 'C' reduces escrow balance (escrow was funded with 'D')
+      direction: 'C', // 'C' reduces escrow balance
       transaction_id: tx.id,
     })
-  if (escrowDebitErr) throw new Error('Failed to debit escrow account.')
+  if (escrowDebitErr) throw new Error(`Failed to debit escrow account: ${escrowDebitErr.message}`)
 
   // Credit the worker wallet (net of fee)
   const { error: walletCreditErr } = await supabase
@@ -221,7 +239,7 @@ export async function releasePayment(params: {
       direction: 'C', // 'C' increases worker wallet balance
       transaction_id: tx.id,
     })
-  if (walletCreditErr) throw new Error('Failed to credit worker wallet.')
+  if (walletCreditErr) throw new Error(`Failed to credit worker wallet: ${walletCreditErr.message}`)
 
   // Record the payment
   const { data: payment, error: paymentErr } = await supabase
@@ -239,7 +257,7 @@ export async function releasePayment(params: {
     .select('id')
     .single()
 
-  if (paymentErr || !payment) throw new Error('Failed to record payment.')
+  if (paymentErr || !payment) throw new Error(`Failed to record payment: ${paymentErr?.message}`)
 
   // Fetch updated balances to return
   const newEscrowBalance = await getContractEscrowBalance(params.contractId, currency).catch(() => 0)

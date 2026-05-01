@@ -1,8 +1,9 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { GlobalTopNavThemeToggle } from "../components/navigation/GlobalTopNav";
 import { useProfile, getInitials } from "../lib/context/ProfileContext";
-import { updateProfile } from "../lib/services/auth";
+import { updateProfile, signOut } from "../lib/services/auth";
 import { getWalletBalance, getMyBalances } from "../lib/services/escrow";
 import { getMyPayoutMethods, addPayoutMethod, type PayoutMethod, type PayoutMethodKind } from "../lib/services/withdrawals";
 import { getMyVerificationStatus } from "../lib/services/profile";
@@ -133,6 +134,8 @@ function ProfileSettingsMenu({
   displayCurrency: CurrencyCode; setDisplayCurrency: (c: CurrencyCode) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const navigate = useNavigate();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -142,6 +145,20 @@ function ProfileSettingsMenu({
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, []);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate("/");
+    } catch (error) {
+      console.error("Sign out error:", error);
+    } finally {
+      setSigningOut(false);
+      setOpen(false);
+    }
+  };
 
   return (
     <div className="relative" ref={ref}>
@@ -180,6 +197,16 @@ function ProfileSettingsMenu({
                 <option key={o.code} value={o.code}>{o.label}</option>
               ))}
             </select>
+          </div>
+          <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <button
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+            >
+              <span className="material-icons text-base">logout</span>
+              {signingOut ? "Signing out..." : "Sign out"}
+            </button>
           </div>
         </div>
       )}
